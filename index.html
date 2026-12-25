@@ -1,0 +1,2436 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Tính Tiền Bi-a">
+<meta name="theme-color" content="#eef4ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1320" media="(prefers-color-scheme: dark)">
+<title>Tính Tiền Bi-a</title>
+<style>
+:root {
+  --bg: radial-gradient(120% 90% at 10% 0%, #dbeafe 0%, transparent 55%),
+        radial-gradient(100% 80% at 95% 10%, #d1fae5 0%, transparent 50%),
+        radial-gradient(100% 80% at 50% 100%, #fef3c7 0%, transparent 55%),
+        #f2f5fb;
+  --glass: rgba(255, 255, 255, 0.72);
+  --glass-strong: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.75);
+  --line: rgba(15, 23, 42, 0.08);
+  --text: #0f172a;
+  --muted: #526074;
+  --accent: #007aff;
+  --accent-soft: rgba(0, 122, 255, 0.12);
+  --green: #0a9f57;
+  --green-soft: rgba(10, 159, 87, 0.13);
+  --amber: #c97700;
+  --amber-soft: rgba(245, 158, 11, 0.16);
+  --red: #dc2626;
+  --red-soft: rgba(220, 38, 38, 0.12);
+  --shadow: 0 10px 30px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --input-bg: rgba(255, 255, 255, 0.65);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: radial-gradient(120% 90% at 10% 0%, #172a4a 0%, transparent 55%),
+          radial-gradient(100% 80% at 95% 10%, #0f352e 0%, transparent 50%),
+          radial-gradient(100% 80% at 50% 100%, #2a2215 0%, transparent 55%),
+          #0b101b;
+    --glass: rgba(24, 33, 50, 0.72);
+    --glass-strong: rgba(22, 30, 46, 0.92);
+    --glass-border: rgba(255, 255, 255, 0.13);
+    --line: rgba(255, 255, 255, 0.1);
+    --text: #f1f5f9;
+    --muted: #9aa7ba;
+    --accent: #4aa3ff;
+    --accent-soft: rgba(74, 163, 255, 0.18);
+    --green: #34d399;
+    --green-soft: rgba(52, 211, 153, 0.16);
+    --amber: #fbbf24;
+    --amber-soft: rgba(251, 191, 36, 0.18);
+    --red: #f87171;
+    --red-soft: rgba(248, 113, 113, 0.16);
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    --input-bg: rgba(15, 23, 42, 0.55);
+  }
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0; min-height: 100dvh;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, textarea, select { font: inherit; color: inherit; }
+button {
+  cursor: pointer; border: none; background: none;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
+}
+button:active { transform: scale(0.96); }
+input, textarea, select {
+  font-size: 16px; /* prevents iOS Safari auto-zoom */
+  background: var(--input-bg);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 11px 13px;
+  width: 100%;
+  outline: none;
+}
+input:focus, textarea:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); padding: 0; flex-shrink: 0; }
+.num { font-variant-numeric: tabular-nums; }
+
+.glass {
+  background: var(--glass);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow);
+}
+
+.app {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: calc(12px + var(--safe-top)) 14px calc(114px + var(--safe-bot));
+}
+
+/* Header */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-bottom: 12px; padding: 0 2px;
+}
+.brand { min-width: 0; }
+.brand h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand .sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.sync-pill {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 13px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  white-space: nowrap; flex-shrink: 0;
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+.dot.ok { background: var(--green); box-shadow: 0 0 0 4px var(--green-soft); }
+.dot.wait { background: var(--amber); box-shadow: 0 0 0 4px var(--amber-soft); }
+.dot.err { background: var(--red); box-shadow: 0 0 0 4px var(--red-soft); }
+
+/* Summary strip */
+.summary-strip {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 13px 16px; border-radius: 22px; margin-bottom: 14px;
+}
+.summary-strip .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+.summary-strip .kpi-val { font-size: 19px; font-weight: 800; margin-top: 2px; }
+
+/* Table Grid */
+.tables-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+}
+.table-card {
+  position: relative; text-align: left; width: 100%;
+  padding: 14px 13px 13px; border-radius: 24px;
+  display: flex; flex-direction: column; gap: 7px;
+  min-height: 132px;
+}
+.table-card:last-child:nth-child(odd) { grid-column: span 2; min-height: 108px; }
+.table-card.active {
+  background: linear-gradient(155deg, var(--green-soft), var(--glass) 65%);
+  border-color: rgba(10, 159, 87, 0.35);
+}
+.table-card.paused {
+  background: linear-gradient(155deg, var(--amber-soft), var(--glass) 65%);
+  border-color: rgba(245, 158, 11, 0.4);
+}
+.table-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.table-name { font-size: 17px; font-weight: 800; }
+.badge {
+  font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 999px;
+  background: var(--line); color: var(--muted); white-space: nowrap;
+}
+.badge.green { background: var(--green-soft); color: var(--green); }
+.badge.amber { background: var(--amber-soft); color: var(--amber); }
+.badge.red { background: var(--red-soft); color: var(--red); }
+.badge.blue { background: var(--accent-soft); color: var(--accent); }
+.table-timer { font-size: 21px; font-weight: 800; letter-spacing: -0.4px; }
+.table-timer.idle { font-size: 14px; font-weight: 600; color: var(--muted); }
+.table-cut-hint {
+  font-size: 11px; font-weight: 700; color: var(--amber);
+  background: var(--amber-soft); padding: 3px 8px; border-radius: 999px;
+  align-self: flex-start;
+}
+.table-foot {
+  margin-top: auto; display: flex; align-items: baseline; justify-content: space-between; gap: 6px;
+}
+.table-total { font-size: 17px; font-weight: 800; color: var(--accent); }
+.table-card.active .table-total { color: var(--green); }
+.table-items-hint { font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+
+/* Cards / Sections */
+.card { border-radius: 24px; padding: 16px; margin-bottom: 12px; }
+.card-title { font-size: 15px; font-weight: 800; margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.row { display: flex; align-items: center; gap: 8px; }
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.stack { display: flex; flex-direction: column; gap: 10px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 0 0 5px 2px; }
+.muted { color: var(--muted); font-size: 13px; }
+.small { font-size: 12px; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 46px; padding: 0 14px; border-radius: 16px;
+  font-size: 14px; font-weight: 700; white-space: nowrap;
+  background: var(--line); color: var(--text);
+}
+.btn.primary { background: var(--accent); color: #fff; box-shadow: 0 6px 18px rgba(0, 122, 255, 0.28); }
+.btn.green { background: #0a9f57; color: #fff; box-shadow: 0 6px 18px rgba(10, 159, 87, 0.28); }
+.btn.amber { background: #d97706; color: #fff; }
+.btn.danger { background: var(--red-soft); color: var(--red); }
+.btn.danger-solid { background: var(--red); color: #fff; }
+.btn.sm { min-height: 36px; padding: 0 11px; font-size: 13px; border-radius: 12px; }
+.btn.block { width: 100%; }
+
+/* Segmented control & filter chips */
+.seg {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+  padding: 4px; border-radius: 16px; margin-bottom: 12px;
+}
+.seg button {
+  min-height: 36px; border-radius: 12px; font-size: 13px; font-weight: 700; color: var(--muted);
+}
+.seg button.active {
+  background: var(--glass-strong); color: var(--text);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.chips {
+  display: flex; gap: 7px; overflow-x: auto; padding: 2px 0 6px;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex-shrink: 0; min-height: 36px; padding: 0 13px; border-radius: 999px;
+  font-size: 13px; font-weight: 700; color: var(--muted);
+  background: var(--input-bg); border: 1px solid var(--line);
+  white-space: nowrap;
+}
+.chip.active {
+  background: var(--accent); color: #fff; border-color: transparent;
+  box-shadow: 0 4px 12px rgba(0, 122, 255, 0.25);
+}
+
+/* Menu Editor */
+.menu-item-card { border-radius: 22px; padding: 14px; margin-bottom: 10px; }
+.menu-item-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.menu-item-head input { font-weight: 700; padding: 9px 11px; }
+.cat-select { padding: 8px 10px; font-size: 14px; font-weight: 600; border-radius: 12px; margin-bottom: 8px; }
+.margin-line {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 9px; font-size: 13px; font-weight: 700;
+}
+
+/* Report / Debt */
+.hero-profit {
+  border-radius: 26px; padding: 18px; margin-bottom: 12px;
+  background: linear-gradient(155deg, var(--green-soft), var(--glass) 65%);
+}
+.hero-debt {
+  border-radius: 26px; padding: 18px; margin-bottom: 12px;
+  background: linear-gradient(155deg, var(--amber-soft), var(--glass) 65%);
+}
+.hero-profit .big { font-size: 32px; font-weight: 800; color: var(--green); letter-spacing: -0.6px; margin: 4px 0 14px; }
+.hero-debt .big { font-size: 32px; font-weight: 800; color: var(--amber); letter-spacing: -0.6px; margin: 4px 0 4px; }
+.kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.kpi-box {
+  background: var(--input-bg); border: 1px solid var(--line);
+  border-radius: 16px; padding: 10px 12px;
+}
+.kpi-box .lbl { font-size: 12px; color: var(--muted); font-weight: 600; }
+.kpi-box .val { font-size: 17px; font-weight: 800; margin-top: 2px; }
+
+.bill-item { border-radius: 20px; padding: 13px 14px; margin-bottom: 9px; }
+.bill-summary { width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.bill-detail { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 13px; }
+.bill-line { display: flex; justify-content: space-between; padding: 3px 0; gap: 8px; }
+
+/* Pending cut bills inside table sheet */
+.pending-card {
+  border-radius: 18px; padding: 12px; margin-bottom: 8px;
+  background: var(--amber-soft); border: 1px solid rgba(245, 158, 11, 0.35);
+}
+.pending-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.pending-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+
+/* Floating Bottom Tab Bar (iOS 26 Liquid Glass pill) */
+.tabbar-wrap {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  padding: 0 10px calc(10px + var(--safe-bot));
+  pointer-events: none;
+}
+.tabbar {
+  max-width: 540px; margin: 0 auto; pointer-events: auto;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px;
+  padding: 5px; border-radius: 30px;
+  background: var(--glass-strong);
+  backdrop-filter: blur(28px) saturate(200%);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-lg);
+}
+.tab-btn {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 52px; border-radius: 24px; color: var(--muted);
+  font-size: 10.5px; font-weight: 700; white-space: nowrap; padding: 0 2px;
+}
+.tab-btn svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tab-btn.active { background: var(--accent-soft); color: var(--accent); }
+.tab-badge {
+  position: absolute; top: 5px; right: 8px;
+  min-width: 17px; height: 17px; padding: 0 4px; border-radius: 99px;
+  background: var(--red); color: #fff; font-size: 10px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Bottom Sheet */
+.overlay {
+  position: fixed; inset: 0; z-index: 40;
+  background: rgba(15, 23, 42, 0.36);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  display: flex; align-items: flex-end; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+}
+.overlay.open { opacity: 1; pointer-events: auto; }
+.sheet {
+  width: 100%; max-width: 640px; max-height: 92dvh;
+  display: flex; flex-direction: column;
+  border-radius: 30px 30px 0 0;
+  background: var(--glass-strong);
+  backdrop-filter: blur(32px) saturate(200%);
+  -webkit-backdrop-filter: blur(32px) saturate(200%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-lg);
+  transform: translateY(100%);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.overlay.open .sheet { transform: translateY(0); }
+.sheet-handle {
+  width: 40px; height: 5px; border-radius: 99px;
+  background: var(--muted); opacity: 0.35; margin: 9px auto 4px; flex-shrink: 0;
+}
+.sheet-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 6px 18px 12px; border-bottom: 1px solid var(--line); flex-shrink: 0;
+}
+.sheet-head h2 { margin: 0; font-size: 21px; font-weight: 800; }
+.close-btn {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--line); font-size: 18px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.sheet-body {
+  overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 14px 16px 18px; flex: 1;
+}
+.sheet-foot {
+  padding: 11px 14px calc(11px + var(--safe-bot));
+  border-top: 1px solid var(--line);
+  background: var(--glass-strong);
+  flex-shrink: 0;
+}
+
+.timer-panel {
+  border-radius: 22px; padding: 14px; background: var(--input-bg);
+  border: 1px solid var(--line); margin-bottom: 12px;
+}
+.timer-big { font-size: 32px; font-weight: 800; letter-spacing: -0.8px; line-height: 1.1; }
+.bill-bar {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+  text-align: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line);
+}
+.bill-bar .lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+.bill-bar .val { font-size: 15px; font-weight: 800; margin-top: 2px; }
+
+.order-toolbar {
+  position: sticky; top: -14px; z-index: 5;
+  margin: 6px -16px 8px; padding: 10px 16px 6px;
+  display: flex; flex-direction: column; gap: 7px;
+  background: var(--glass-strong);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--line);
+}
+.order-search { padding: 9px 13px; border-radius: 14px; }
+.cat-heading {
+  font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase;
+  letter-spacing: 0.5px; margin: 10px 2px 6px;
+}
+.order-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+}
+.order-card {
+  position: relative;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+  padding: 11px 11px 10px; border-radius: 18px;
+  background: var(--input-bg); border: 1px solid var(--line);
+  cursor: pointer; text-align: left;
+  min-height: 92px;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+.order-card:active { transform: scale(0.97); }
+.order-card.has {
+  background: var(--accent-soft);
+  border-color: rgba(0, 122, 255, 0.42);
+}
+.order-card-top {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 6px;
+}
+.order-name {
+  font-size: 15px; font-weight: 800; line-height: 1.25;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.order-price { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.order-sub { font-size: 12.5px; font-weight: 800; color: var(--accent); margin-top: 2px; }
+.order-qty-badge {
+  flex-shrink: 0; min-width: 24px; height: 24px; padding: 0 7px;
+  border-radius: 999px; background: var(--accent); color: #fff;
+  font-size: 13px; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.order-add-pill {
+  flex-shrink: 0; width: 26px; height: 26px;
+  border-radius: 10px; background: var(--glass-strong); border: 1px solid var(--line);
+  color: var(--accent); font-size: 18px; font-weight: 700; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.order-card-controls {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  margin-top: 2px;
+}
+.order-card-controls .step-btn {
+  flex: 1; height: 34px; width: auto; border-radius: 11px; font-size: 19px;
+}
+.order-card-controls .step-qty {
+  min-width: 26px; font-size: 16px;
+}
+.chip.has-items {
+  border-color: rgba(0, 122, 255, 0.35);
+  color: var(--accent);
+}
+.order-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 12px; border-radius: 18px; margin-bottom: 8px;
+  background: var(--input-bg); border: 1px solid var(--line);
+}
+.stepper { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.step-btn {
+  width: 44px; height: 44px; border-radius: 14px;
+  font-size: 22px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--glass-strong); border: 1px solid var(--line);
+}
+.step-btn.plus { background: var(--accent); color: #fff; border-color: transparent; }
+.step-qty { min-width: 30px; text-align: center; font-size: 18px; font-weight: 800; }
+
+.confirm-box {
+  background: var(--green-soft); border: 1px solid rgba(10, 159, 87, 0.3);
+  border-radius: 20px; padding: 14px; margin-bottom: 12px;
+}
+.confirm-box.amber { background: var(--amber-soft); border-color: rgba(245, 158, 11, 0.38); }
+.confirm-box.danger { background: var(--red-soft); border-color: rgba(220, 38, 38, 0.3); }
+
+/* Toast */
+.toast {
+  position: fixed; left: 50%; top: calc(14px + var(--safe-top)); z-index: 60;
+  transform: translate(-50%, -24px); opacity: 0; pointer-events: none;
+  padding: 11px 18px; border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9); color: #fff;
+  font-size: 14px; font-weight: 700; max-width: calc(100vw - 32px);
+  text-align: center; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+.hidden { display: none !important; }
+details summary { cursor: pointer; font-weight: 700; font-size: 14px; padding: 4px 0; }
+ol.steps { padding-left: 20px; margin: 8px 0 0; font-size: 13px; color: var(--muted); line-height: 1.55; }
+ol.steps li { margin-bottom: 5px; }
+code { background: var(--line); padding: 1px 5px; border-radius: 6px; font-size: 12px; word-break: break-all; }
+.empty { text-align: center; padding: 24px 16px; color: var(--muted); font-size: 14px; }
+.check-row { display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <h1 id="shopTitle">Quán Bi-a</h1>
+      <div class="sub num" id="rateSub">40.000đ / giờ · 7 bàn</div>
+    </div>
+    <button class="sync-pill glass" id="syncPill" onclick="switchTab('settings')">
+      <span class="dot" id="syncDot"></span>
+      <span id="syncText">Lưu trên máy</span>
+    </button>
+  </header>
+
+  <main id="tab-tables"></main>
+  <main id="tab-menu" class="hidden"></main>
+  <main id="tab-debts" class="hidden"></main>
+  <main id="tab-report" class="hidden"></main>
+  <main id="tab-settings" class="hidden"></main>
+</div>
+
+<div class="tabbar-wrap">
+  <nav class="tabbar" aria-label="Điều hướng">
+    <button class="tab-btn active" data-tab="tables" onclick="switchTab('tables')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="7" rx="2"/><rect x="14" y="4" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="6" rx="2"/><rect x="14" y="14" width="7" height="6" rx="2"/></svg>
+      <span>7 Bàn</span>
+    </button>
+    <button class="tab-btn" data-tab="menu" onclick="switchTab('menu')">
+      <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/></svg>
+      <span>Thực đơn</span>
+    </button>
+    <button class="tab-btn" data-tab="debts" onclick="switchTab('debts')">
+      <svg viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Z"/><path d="M4 10h16M8 15h4"/></svg>
+      <span>Nợ</span>
+      <span class="tab-badge hidden" id="debtBadge">0</span>
+    </button>
+    <button class="tab-btn" data-tab="report" onclick="switchTab('report')">
+      <svg viewBox="0 0 24 24"><path d="M4 19h16"/><rect x="6" y="11" width="3" height="8" rx="1"/><rect x="11" y="7" width="3" height="12" rx="1"/><rect x="16" y="4" width="3" height="15" rx="1"/></svg>
+      <span>Doanh thu</span>
+    </button>
+    <button class="tab-btn" data-tab="settings" onclick="switchTab('settings')">
+      <svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+      <span>Đồng bộ</span>
+    </button>
+  </nav>
+</div>
+
+<div class="overlay" id="sheetOverlay" onclick="if(event.target===this) closeSheet()">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <h2 id="sheetTitle">Bàn 1</h2>
+      <button class="close-btn" onclick="closeSheet()" aria-label="Đóng">×</button>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+    <div class="sheet-foot" id="sheetFoot"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'tinh_tien_bia_state_v1';
+const SYNC_KEY = 'tinh_tien_bia_sync_v1';
+const TABLE_COUNT = 7;
+// Dán URL Firebase Realtime Database vào đây (nếu muốn mở web là tự đồng bộ ngay trên mọi máy)
+const DEFAULT_SYNC_URL = '';
+const DEFAULT_SYNC_ROOM = 'quan-bia-1';
+
+const CATEGORIES = [
+  { id: 'food',  label: 'Đồ ăn' },
+  { id: 'drink', label: 'Đồ uống' },
+  { id: 'smoke', label: 'Thuốc lá' }
+];
+const CAT_MAP = Object.fromEntries(CATEGORIES.map(c => [c.id, c.label]));
+
+function inferCategory(name) {
+  const s = normSearch(name);
+  if (/thuoc|thang long|craven|marlboro|555|jet|hero|vinataba|sai gon|essee|esse|bat/.test(s)) return 'smoke';
+  if (/bia|nuoc|sting|coca|pepsi|tra|bo huc|redbull|number|revive|sprite|fanta|cam|chanh|cafe|ca phe|sua|dau|suoi|aquafina|lavie/.test(s) && !/dau phong/.test(s)) return 'drink';
+  return 'food';
+}
+
+function defaultMenu() {
+  return {
+    nuoc_ngot:  { id: 'nuoc_ngot',  name: 'Nước ngọt',  price: 15000,  cost: 0, cat: 'drink', order: 1 },
+    bia_larue:  { id: 'bia_larue',  name: 'Bia Larue',  price: 16000,  cost: 0, cat: 'drink', order: 2 },
+    bia_tiger:  { id: 'bia_tiger',  name: 'Bia Tiger',  price: 18000,  cost: 0, cat: 'drink', order: 3 },
+    bimbim_nho: { id: 'bimbim_nho', name: 'Bimbim nhỏ', price: 10000,  cost: 0, cat: 'food',  order: 4 },
+    bimbim_to:  { id: 'bimbim_to',  name: 'Bimbim to',  price: 15000,  cost: 0, cat: 'food',  order: 5 },
+    dau_phong:  { id: 'dau_phong',  name: 'Đậu phộng',  price: 15000,  cost: 0, cat: 'food',  order: 6 },
+    muc:        { id: 'muc',        name: 'Mực',        price: 180000, cost: 0, cat: 'food',  order: 7 }
+  };
+}
+
+function defaultTables() {
+  const t = {};
+  for (let i = 1; i <= TABLE_COUNT; i++) {
+    t[i] = { id: i, name: 'Bàn ' + i, startTime: null, pausedMs: 0, pausedAt: null, items: {}, pendingBills: {}, note: '' };
+  }
+  return t;
+}
+
+function defaultState() {
+  return {
+    settings: { shopName: 'Quán Bi-a', hourlyRate: 40000 },
+    menu: defaultMenu(),
+    tables: defaultTables(),
+    history: {},
+    debts: {}
+  };
+}
+
+function normalizeState(raw) {
+  const base = defaultState();
+  if (!raw || typeof raw !== 'object') return base;
+  const s = {
+    settings: {
+      shopName: typeof raw.settings?.shopName === 'string' ? raw.settings.shopName : base.settings.shopName,
+      hourlyRate: Math.max(0, Number(raw.settings?.hourlyRate ?? base.settings.hourlyRate) || 0)
+    },
+    menu: raw.menu && typeof raw.menu === 'object' ? raw.menu : base.menu,
+    tables: {},
+    history: raw.history && typeof raw.history === 'object' ? raw.history : {},
+    debts: raw.debts && typeof raw.debts === 'object' ? raw.debts : {}
+  };
+  for (let i = 1; i <= TABLE_COUNT; i++) {
+    const src = raw.tables?.[i] || {};
+    s.tables[i] = {
+      id: i,
+      name: typeof src.name === 'string' && src.name ? src.name : 'Bàn ' + i,
+      startTime: Number(src.startTime) || null,
+      pausedMs: Math.max(0, Number(src.pausedMs) || 0),
+      pausedAt: Number(src.pausedAt) || null,
+      items: src.items && typeof src.items === 'object' ? src.items : {},
+      pendingBills: src.pendingBills && typeof src.pendingBills === 'object' ? src.pendingBills : {},
+      note: typeof src.note === 'string' ? src.note : ''
+    };
+  }
+  // Ensure clean menu entries with category
+  Object.keys(s.menu).forEach((k, idx) => {
+    const m = s.menu[k];
+    if (!m || typeof m !== 'object') { delete s.menu[k]; return; }
+    const name = String(m.name || 'Món');
+    const cat = CAT_MAP[m.cat] ? m.cat : inferCategory(name);
+    s.menu[k] = {
+      id: k,
+      name,
+      price: Math.max(0, Number(m.price) || 0),
+      cost: Math.max(0, Number(m.cost) || 0),
+      cat,
+      order: Number(m.order ?? idx + 1)
+    };
+  });
+  // Clean debts
+  Object.keys(s.debts).forEach(k => {
+    const d = s.debts[k];
+    if (!d || typeof d !== 'object') { delete s.debts[k]; return; }
+    const total = Math.max(0, Number(d.total) || 0);
+    const paidAmount = Math.min(total, Math.max(0, Number(d.paidAmount) || 0));
+    s.debts[k] = {
+      ...d,
+      id: k,
+      customerName: String(d.customerName || 'Khách nợ'),
+      phone: String(d.phone || ''),
+      note: String(d.note || ''),
+      items: Array.isArray(d.items) ? d.items : [],
+      total,
+      paidAmount,
+      itemCost: Math.max(0, Number(d.itemCost) || 0),
+      timeFee: Math.max(0, Number(d.timeFee) || 0),
+      itemRevenue: Math.max(0, Number(d.itemRevenue) || 0),
+      profit: Number(d.profit ?? (total - (Number(d.itemCost) || 0))),
+      durationSec: Number(d.durationSec ?? ((Number(d.durationMin) || 0) * 60)),
+      createdAt: Number(d.createdAt) || Date.now()
+    };
+  });
+  return s;
+}
+
+// ===== Calculations & Helpers =====
+function normSearch(str) {
+  return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().trim();
+}
+
+function calcElapsedMs(table, now = Date.now()) {
+  if (!table || !table.startTime) return 0;
+  const end = table.pausedAt || now;
+  return Math.max(0, end - table.startTime - (table.pausedMs || 0));
+}
+
+function calcTimeFee(elapsedMs, hourlyRate) {
+  if (elapsedMs <= 0 || hourlyRate <= 0) return 0;
+  return Math.round(((elapsedMs / 3600000) * hourlyRate) / 1000) * 1000;
+}
+
+function calcTableBill(table, menu, hourlyRate, now = Date.now()) {
+  const elapsedMs = calcElapsedMs(table, now);
+  const durationSec = Math.floor(elapsedMs / 1000);
+  const timeFee = calcTimeFee(elapsedMs, hourlyRate);
+  let itemRevenue = 0, itemCost = 0, itemCount = 0;
+  const items = [];
+  Object.entries(table?.items || {}).forEach(([id, q]) => {
+    const qty = Math.max(0, Math.floor(Number(q) || 0));
+    const m = menu[id];
+    if (qty <= 0 || !m) return;
+    itemRevenue += m.price * qty;
+    itemCost += m.cost * qty;
+    itemCount += qty;
+    items.push({ id, name: m.name, qty, price: m.price, cost: m.cost });
+  });
+  const total = timeFee + itemRevenue;
+  const profit = total - itemCost;
+  return {
+    elapsedMs,
+    durationSec,
+    durationMin: Math.round(elapsedMs / 60000),
+    timeFee, itemRevenue, itemCost, itemCount, total, profit, items
+  };
+}
+
+function pendingBillsList(table) {
+  return Object.values(table?.pendingBills || {}).filter(Boolean).sort((a, b) => (a.closedAt || 0) - (b.closedAt || 0));
+}
+
+function pendingBillsTotal(table) {
+  return pendingBillsList(table).reduce((sum, p) => sum + (Number(p.total) || 0), 0);
+}
+
+function billDurationMs(b) {
+  if (b?.durationSec != null) return Math.max(0, Number(b.durationSec) || 0) * 1000;
+  return Math.max(0, Number(b?.durationMin) || 0) * 60000;
+}
+
+function sortedMenu(menu) {
+  return Object.values(menu || {}).sort((a, b) => (a.order || 0) - (b.order || 0) || a.name.localeCompare(b.name, 'vi'));
+}
+
+function parseStartTimeToday(hhmmss, now = Date.now()) {
+  const match = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(String(hhmmss || '').trim());
+  if (!match) return null;
+  const h = Number(match[1]), m = Number(match[2]), sec = Number(match[3] || 0);
+  if (h > 23 || m > 59 || sec > 59) return null;
+  const d = new Date(now);
+  d.setHours(h, m, sec, 0);
+  // If user enters a time in the future (e.g. 23:30 right after midnight), assume yesterday.
+  if (d.getTime() > now + 5 * 60000) d.setDate(d.getDate() - 1);
+  return d.getTime();
+}
+
+function fmtMoney(n) {
+  return Math.round(Number(n) || 0).toLocaleString('vi-VN') + 'đ';
+}
+
+// Always HH:MM:SS (e.g. 00:10:30)
+function fmtDuration(ms) {
+  const totalSec = Math.floor(Math.max(0, ms) / 1000);
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  return [h, m, s].map(v => String(v).padStart(2, '0')).join(':');
+}
+
+function fmtClock(ts, withSec = false) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  const base = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  return withSec ? base + ':' + String(d.getSeconds()).padStart(2, '0') : base;
+}
+
+function fmtDateTime(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  return fmtClock(ts) + ' · ' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+}
+
+function esc(str) {
+  return String(str ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+function uid() {
+  return Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+}
+
+// ===== State & Persistence =====
+let state = (() => {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved ? normalizeState(JSON.parse(saved)) : defaultState();
+  } catch { return defaultState(); }
+})();
+
+let syncCfg = (() => {
+  try {
+    const saved = localStorage.getItem(SYNC_KEY);
+    const parsed = saved ? JSON.parse(saved) : null;
+    if (parsed && parsed.dbUrl) return parsed;
+  } catch {}
+  return { dbUrl: DEFAULT_SYNC_URL, room: DEFAULT_SYNC_ROOM, auth: '' };
+})();
+
+let currentTab = 'tables';
+let activeTableId = null;
+let sheetMode = null; // null | 'pay' | 'reset' | 'editTime' | 'cut' | 'debt' | 'pendingDebt'
+let activePendingId = null;
+let confirmDeletePendingId = null;
+let cutDraft = {}; // { [itemId]: qty }
+let orderCatFilter = 'all'; // all | food | drink | smoke | selected
+let orderSearch = '';
+let menuCatFilter = 'all'; // all | food | drink | smoke
+let reportPeriod = 'today';
+let debtSearch = '';
+let showAddDebtForm = false;
+let expandedDebtId = null;
+let partialPayDebtId = null;
+let confirmDeleteDebtId = null;
+let expandedBillId = null;
+let confirmDeleteBillId = null;
+let confirmDeleteMenuId = null;
+let toastTimer = null;
+
+function saveLocal() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+// ===== Firebase RTDB Real-time Sync =====
+let syncStatus = 'off'; // off | wait | ok | err
+let syncMsg = 'Lưu trên máy';
+let lastSyncAt = 0;
+let eventSource = null;
+let pollTimer = null;
+let reconnectTimer = null;
+
+function normalizeDbUrl(url) {
+  const clean = String(url || '').trim().replace(/\/+$/, '').replace(/\.json$/i, '');
+  if (!clean) return '';
+  let parsed;
+  try { parsed = new URL(clean); } catch { return ''; }
+  if (parsed.protocol !== 'https:') return '';
+  return parsed.origin + parsed.pathname.replace(/\/+$/, '');
+}
+
+function sanitizeRoom(room) {
+  const r = String(room || '').trim().replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 48);
+  return r || 'quan-bia-1';
+}
+
+function fbEndpoint(path = '') {
+  const base = normalizeDbUrl(syncCfg.dbUrl);
+  const room = sanitizeRoom(syncCfg.room);
+  if (!base) return '';
+  const p = path ? '/' + path.replace(/^\/+/, '') : '';
+  const q = syncCfg.auth ? '?auth=' + encodeURIComponent(syncCfg.auth) : '';
+  return `${base}/shops/${room}${p}.json${q}`;
+}
+
+function setSyncStatus(status, msg) {
+  syncStatus = status;
+  syncMsg = msg;
+  const dot = document.getElementById('syncDot');
+  const txt = document.getElementById('syncText');
+  dot.className = 'dot' + (status === 'ok' ? ' ok' : status === 'wait' ? ' wait' : status === 'err' ? ' err' : '');
+  txt.textContent = msg;
+  if (currentTab === 'settings') {
+    const info = document.getElementById('syncDetail');
+    if (info) info.textContent = msg + (lastSyncAt ? ' · ' + fmtClock(lastSyncAt) : '');
+  }
+}
+
+async function fbWrite(path, value, method = 'PUT') {
+  const url = fbEndpoint(path);
+  if (!url) return;
+  try {
+    const res = await fetch(url, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: method === 'DELETE' ? undefined : JSON.stringify(value)
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    lastSyncAt = Date.now();
+    setSyncStatus('ok', 'Đã đồng bộ');
+  } catch (e) {
+    setSyncStatus('err', 'Lỗi đồng bộ (' + (e.message || 'mạng') + ')');
+  }
+}
+
+async function fbWriteItemDelta(tableId, itemId, delta, fallbackQty) {
+  const url = fbEndpoint(`tables/${tableId}/items/${itemId}`);
+  if (!url) return;
+  try {
+    for (let i = 0; i < 3; i++) {
+      const getRes = await fetch(url, { headers: { 'X-Firebase-ETag': 'true' } });
+      if (!getRes.ok) throw new Error('HTTP ' + getRes.status);
+      const etag = getRes.headers.get('ETag');
+      if (!etag) break;
+      const cur = Math.max(0, Math.floor(Number(await getRes.json()) || 0));
+      const next = Math.max(0, cur + delta);
+      const putRes = await fetch(url, {
+        method: next > 0 ? 'PUT' : 'DELETE',
+        headers: { 'Content-Type': 'application/json', 'If-Match': etag },
+        body: next > 0 ? JSON.stringify(next) : undefined
+      });
+      if (putRes.status === 412) continue;
+      if (!putRes.ok) throw new Error('HTTP ' + putRes.status);
+      state.tables[tableId].items[itemId] = next;
+      if (next <= 0) delete state.tables[tableId].items[itemId];
+      saveLocal();
+      lastSyncAt = Date.now();
+      setSyncStatus('ok', 'Đã đồng bộ');
+      renderTables();
+      if (activeTableId === tableId && sheetMode === null) renderSheet();
+      return;
+    }
+  } catch (e) {
+    if (String(e.message || '').startsWith('HTTP ')) {
+      setSyncStatus('err', 'Lỗi đồng bộ (' + e.message + ')');
+      return;
+    }
+  }
+  await fbWrite(`tables/${tableId}/items/${itemId}`, fallbackQty > 0 ? fallbackQty : null, fallbackQty > 0 ? 'PUT' : 'DELETE');
+}
+
+function setByPath(root, path, value) {
+  const parts = path.split('/').filter(Boolean);
+  if (parts.length === 0) return value;
+  let cur = root;
+  for (let i = 0; i < parts.length - 1; i++) {
+    const k = parts[i];
+    if (!cur[k] || typeof cur[k] !== 'object') cur[k] = {};
+    cur = cur[k];
+  }
+  const last = parts[parts.length - 1];
+  if (value === null || value === undefined) delete cur[last];
+  else cur[last] = value;
+  return root;
+}
+
+function applyRemoteEvent(type, payload) {
+  if (!payload || typeof payload !== 'object') return;
+  const path = payload.path || '/';
+  const data = payload.data;
+  if (path === '/' && type === 'put') {
+    if (data && typeof data === 'object') state = normalizeState(data);
+  } else if (type === 'put') {
+    const clone = JSON.parse(JSON.stringify(state));
+    state = normalizeState(setByPath(clone, path, data));
+  } else if (type === 'patch') {
+    const clone = JSON.parse(JSON.stringify(state));
+    if (data && typeof data === 'object') {
+      Object.entries(data).forEach(([k, v]) => {
+        setByPath(clone, path === '/' ? k : path + '/' + k, v);
+      });
+    }
+    state = normalizeState(clone);
+  }
+  saveLocal();
+  lastSyncAt = Date.now();
+  setSyncStatus('ok', 'Đã đồng bộ');
+  renderAll();
+}
+
+function disconnectSync() {
+  if (eventSource) { eventSource.close(); eventSource = null; }
+  clearInterval(pollTimer); pollTimer = null;
+  clearTimeout(reconnectTimer); reconnectTimer = null;
+}
+
+async function pullOnce() {
+  const url = fbEndpoint('');
+  if (!url) return false;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const remote = await res.json();
+  if (remote === null) {
+    await fbWrite('', state, 'PUT');
+  } else {
+    state = normalizeState(remote);
+    saveLocal();
+    renderAll();
+  }
+  lastSyncAt = Date.now();
+  setSyncStatus('ok', 'Đã đồng bộ');
+  return true;
+}
+
+function startEventStream() {
+  const url = fbEndpoint('');
+  if (!url || typeof EventSource === 'undefined') return;
+  if (eventSource) { eventSource.close(); eventSource = null; }
+  try {
+    eventSource = new EventSource(url);
+    eventSource.addEventListener('put', e => {
+      try { applyRemoteEvent('put', JSON.parse(e.data)); } catch {}
+    });
+    eventSource.addEventListener('patch', e => {
+      try { applyRemoteEvent('patch', JSON.parse(e.data)); } catch {}
+    });
+    eventSource.addEventListener('auth_revoked', () => setSyncStatus('err', 'Sai mã bảo mật'));
+    eventSource.onopen = () => setSyncStatus('ok', 'Đã đồng bộ');
+    eventSource.onerror = () => {
+      if (eventSource) { eventSource.close(); eventSource = null; }
+      setSyncStatus('wait', 'Đang kết nối lại...');
+      clearTimeout(reconnectTimer);
+      reconnectTimer = setTimeout(() => {
+        if (normalizeDbUrl(syncCfg.dbUrl)) startEventStream();
+      }, 5000);
+    };
+  } catch {
+    setSyncStatus('wait', 'Đồng bộ nền (poll)');
+  }
+}
+
+async function connectSync() {
+  disconnectSync();
+  const base = normalizeDbUrl(syncCfg.dbUrl);
+  if (!base) {
+    setSyncStatus('off', 'Lưu trên máy');
+    return;
+  }
+  setSyncStatus('wait', 'Đang kết nối...');
+  try {
+    await pullOnce();
+    startEventStream();
+    pollTimer = setInterval(() => {
+      if (document.visibilityState === 'visible' && (!eventSource || eventSource.readyState !== 1)) {
+        pullOnce().catch(() => setSyncStatus('err', 'Mất kết nối'));
+      }
+    }, 8000);
+  } catch (e) {
+    setSyncStatus('err', 'Lỗi kết nối (' + (e.message || 'kiểm tra URL/rules') + ')');
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && normalizeDbUrl(syncCfg.dbUrl)) {
+    pullOnce().catch(() => {});
+    if (!eventSource || eventSource.readyState !== 1) startEventStream();
+  }
+});
+window.addEventListener('online', () => {
+  if (normalizeDbUrl(syncCfg.dbUrl)) connectSync();
+});
+
+(function applyUrlParams() {
+  const p = new URLSearchParams(location.search);
+  const db = p.get('db');
+  if (db) {
+    const clean = normalizeDbUrl(db);
+    if (clean) {
+      syncCfg = {
+        dbUrl: clean,
+        room: sanitizeRoom(p.get('room') || syncCfg.room || DEFAULT_SYNC_ROOM),
+        auth: p.get('auth') || ''
+      };
+      try { localStorage.setItem(SYNC_KEY, JSON.stringify(syncCfg)); } catch {}
+      showToast('Đã nhận cấu hình đồng bộ từ link');
+    }
+  }
+})();
+
+// ===== Actions =====
+function switchTab(tab) {
+  currentTab = tab;
+  ['tables', 'menu', 'debts', 'report', 'settings'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+  });
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  renderTab(tab);
+  window.scrollTo({ top: 0 });
+}
+
+function openTable(id) {
+  activeTableId = id;
+  sheetMode = null;
+  activePendingId = null;
+  confirmDeletePendingId = null;
+  orderCatFilter = 'all';
+  orderSearch = '';
+  renderSheet();
+  document.getElementById('sheetOverlay').classList.add('open');
+}
+
+function closeSheet() {
+  activeTableId = null;
+  sheetMode = null;
+  activePendingId = null;
+  confirmDeletePendingId = null;
+  document.getElementById('sheetOverlay').classList.remove('open');
+}
+
+function startTable(id) {
+  const t = state.tables[id];
+  t.startTime = Date.now();
+  t.pausedMs = 0;
+  t.pausedAt = null;
+  saveLocal();
+  fbWrite(`tables/${id}`, { startTime: t.startTime, pausedMs: 0, pausedAt: null }, 'PATCH');
+  renderTables();
+  renderSheet();
+}
+
+function togglePauseTable(id) {
+  const t = state.tables[id];
+  if (!t.startTime) return;
+  const now = Date.now();
+  if (t.pausedAt) {
+    t.pausedMs = (t.pausedMs || 0) + Math.max(0, now - t.pausedAt);
+    t.pausedAt = null;
+    fbWrite(`tables/${id}`, { pausedMs: t.pausedMs, pausedAt: null }, 'PATCH');
+  } else {
+    t.pausedAt = now;
+    fbWrite(`tables/${id}`, { pausedAt: now }, 'PATCH');
+  }
+  saveLocal();
+  renderTables();
+  renderSheet();
+}
+
+function saveStartTime(id) {
+  const val = document.getElementById('editStartInput')?.value;
+  const ts = parseStartTimeToday(val);
+  if (!ts) { showToast('Giờ không hợp lệ (HH:MM:SS)'); return; }
+  const t = state.tables[id];
+  t.startTime = ts;
+  t.pausedMs = 0;
+  t.pausedAt = null;
+  sheetMode = null;
+  saveLocal();
+  fbWrite(`tables/${id}`, { startTime: ts, pausedMs: 0, pausedAt: null }, 'PATCH');
+  showToast('Đã sửa giờ bắt đầu');
+  renderTables();
+  renderSheet();
+}
+
+function shiftStartTime(id, deltaSec) {
+  const t = state.tables[id];
+  if (!t.startTime) return;
+  const next = Math.min(Date.now(), t.startTime + deltaSec * 1000);
+  t.startTime = next;
+  saveLocal();
+  fbWrite(`tables/${id}/startTime`, next, 'PUT');
+  renderTables();
+  renderSheet();
+}
+
+function changeItemQty(tableId, itemId, delta) {
+  const t = state.tables[tableId];
+  const cur = Math.max(0, Math.floor(Number(t.items[itemId]) || 0));
+  const next = Math.max(0, cur + delta);
+  if (next > 0) t.items[itemId] = next;
+  else delete t.items[itemId];
+  saveLocal();
+  fbWriteItemDelta(tableId, itemId, delta, next);
+  renderTables();
+  renderSheet();
+}
+
+function setOrderCat(cat) {
+  orderCatFilter = cat;
+  renderOrderListOnly();
+}
+
+function onOrderSearchInput(val) {
+  orderSearch = val;
+  renderOrderListOnly();
+}
+
+function updateTableNote(tableId, note) {
+  state.tables[tableId].note = note;
+  saveLocal();
+  fbWrite(`tables/${tableId}/note`, note, 'PUT');
+}
+
+// ===== Cut / Split Bill (Cắt giờ) =====
+function openCutMode(id) {
+  const t = state.tables[id];
+  const bill = calcTableBill(t, state.menu, state.settings.hourlyRate);
+  if (bill.total <= 0 && !t.startTime) {
+    showToast('Chưa có giờ hoặc đồ để cắt');
+    return;
+  }
+  cutDraft = {};
+  bill.items.forEach(it => { cutDraft[it.id] = it.qty; });
+  sheetMode = 'cut';
+  renderSheet();
+}
+
+function changeCutQty(tableId, itemId, delta) {
+  const t = state.tables[tableId];
+  const maxQty = Math.max(0, Math.floor(Number(t.items[itemId]) || 0));
+  const cur = Math.max(0, Math.floor(Number(cutDraft[itemId]) || 0));
+  cutDraft[itemId] = Math.min(maxQty, Math.max(0, cur + delta));
+  renderCutSummary(tableId);
+}
+
+function calcCutPreview(tableId, now = Date.now()) {
+  const t = state.tables[tableId];
+  const elapsedMs = calcElapsedMs(t, now);
+  const timeFee = calcTimeFee(elapsedMs, state.settings.hourlyRate);
+  let itemRevenue = 0, itemCost = 0;
+  const items = [];
+  Object.entries(cutDraft).forEach(([id, q]) => {
+    const maxQty = Math.max(0, Math.floor(Number(t.items[id]) || 0));
+    const qty = Math.min(maxQty, Math.max(0, Math.floor(Number(q) || 0)));
+    const m = state.menu[id];
+    if (qty <= 0 || !m) return;
+    itemRevenue += m.price * qty;
+    itemCost += m.cost * qty;
+    items.push({ id, name: m.name, qty, price: m.price, cost: m.cost });
+  });
+  return {
+    elapsedMs,
+    durationSec: Math.floor(elapsedMs / 1000),
+    durationMin: Math.round(elapsedMs / 60000),
+    timeFee, itemRevenue, itemCost,
+    total: timeFee + itemRevenue,
+    profit: timeFee + itemRevenue - itemCost,
+    items
+  };
+}
+
+function renderCutSummary(tableId) {
+  const pv = calcCutPreview(tableId);
+  Object.keys(cutDraft).forEach(id => {
+    const qEl = document.getElementById('cut-qty-' + id);
+    if (qEl) qEl.textContent = cutDraft[id];
+  });
+  const totEl = document.getElementById('cutTotalVal');
+  if (totEl) totEl.textContent = fmtMoney(pv.total);
+}
+
+function confirmCutBill(id) {
+  const t = state.tables[id];
+  const now = Date.now();
+  const pv = calcCutPreview(id, now);
+  if (pv.total <= 0 && !t.startTime) {
+    showToast('Chưa có gì để cắt giờ');
+    return;
+  }
+  const labelInput = document.getElementById('cutLabelInput')?.value?.trim();
+  const keepRunning = document.getElementById('cutKeepRunning')?.checked ?? true;
+  const nextNum = pendingBillsList(t).length + 1;
+  const subId = uid();
+  const subBill = {
+    id: subId,
+    label: labelInput || ('Ca cắt ' + nextNum),
+    tableId: id,
+    tableName: t.name,
+    startedAt: t.startTime || now,
+    closedAt: now,
+    durationSec: pv.durationSec,
+    durationMin: pv.durationMin,
+    hourlyRate: state.settings.hourlyRate,
+    timeFee: pv.timeFee,
+    items: pv.items,
+    itemRevenue: pv.itemRevenue,
+    itemCost: pv.itemCost,
+    total: pv.total,
+    profit: pv.profit,
+    note: ''
+  };
+  if (!t.pendingBills) t.pendingBills = {};
+  t.pendingBills[subId] = subBill;
+  // Deduct cut items from remaining active table items
+  pv.items.forEach(it => {
+    const left = Math.max(0, Math.floor(Number(t.items[it.id]) || 0) - it.qty);
+    if (left > 0) t.items[it.id] = left;
+    else delete t.items[it.id];
+  });
+  t.startTime = keepRunning ? now : null;
+  t.pausedMs = 0;
+  t.pausedAt = null;
+  sheetMode = null;
+  saveLocal();
+  fbWrite(`tables/${id}`, t, 'PUT');
+  showToast(`Đã cắt ${subBill.label}: ${fmtMoney(subBill.total)} (chưa thu)`);
+  renderTables();
+  renderSheet();
+}
+
+function payPendingBill(tableId, pendingId) {
+  const t = state.tables[tableId];
+  const sub = t.pendingBills?.[pendingId];
+  if (!sub) return;
+  const billId = uid();
+  const record = { ...sub, id: billId, closedAt: Date.now(), note: sub.label || sub.note || '' };
+  state.history[billId] = record;
+  delete t.pendingBills[pendingId];
+  saveLocal();
+  fbWrite('', { [`history/${billId}`]: record, [`tables/${tableId}/pendingBills/${pendingId}`]: null }, 'PATCH');
+  showToast(`Đã thu ${sub.label}: ${fmtMoney(record.total)}`);
+  renderAll();
+}
+
+function openPendingDebt(tableId, pendingId) {
+  activePendingId = pendingId;
+  sheetMode = 'pendingDebt';
+  renderSheet();
+}
+
+function confirmPendingDebt(tableId, pendingId) {
+  const t = state.tables[tableId];
+  const sub = t.pendingBills?.[pendingId];
+  if (!sub) return;
+  const name = document.getElementById('debtCustomerInput')?.value?.trim();
+  if (!name) { showToast('Nhập tên khách nợ'); return; }
+  const phone = document.getElementById('debtPhoneInput')?.value?.trim() || '';
+  const note = document.getElementById('debtNoteInput')?.value?.trim() || sub.label || '';
+  const debtId = uid();
+  const debt = {
+    id: debtId,
+    customerName: name,
+    phone,
+    note,
+    tableName: t.name,
+    createdAt: Date.now(),
+    startedAt: sub.startedAt,
+    closedAt: sub.closedAt,
+    durationSec: sub.durationSec,
+    timeFee: sub.timeFee,
+    items: sub.items || [],
+    itemRevenue: sub.itemRevenue,
+    itemCost: sub.itemCost,
+    total: sub.total,
+    paidAmount: 0,
+    profit: sub.profit
+  };
+  state.debts[debtId] = debt;
+  delete t.pendingBills[pendingId];
+  sheetMode = null;
+  activePendingId = null;
+  saveLocal();
+  fbWrite('', { [`debts/${debtId}`]: debt, [`tables/${tableId}/pendingBills/${pendingId}`]: null }, 'PATCH');
+  showToast(`Đã ghi nợ ${name}: ${fmtMoney(debt.total)}`);
+  renderAll();
+}
+
+function deletePendingBill(tableId, pendingId) {
+  if (confirmDeletePendingId !== pendingId) {
+    confirmDeletePendingId = pendingId;
+    renderSheet();
+    return;
+  }
+  confirmDeletePendingId = null;
+  delete state.tables[tableId].pendingBills[pendingId];
+  saveLocal();
+  fbWrite(`tables/${tableId}/pendingBills/${pendingId}`, null, 'DELETE');
+  showToast('Đã xóa bill cắt');
+  renderTables();
+  renderSheet();
+}
+
+function makeHistoryRecord(table, bill, labelOverride) {
+  return {
+    id: uid(),
+    tableId: table.id,
+    tableName: table.name,
+    startedAt: table.startTime || Date.now(),
+    closedAt: Date.now(),
+    durationSec: bill.durationSec,
+    durationMin: bill.durationMin,
+    hourlyRate: state.settings.hourlyRate,
+    timeFee: bill.timeFee,
+    items: bill.items,
+    itemRevenue: bill.itemRevenue,
+    itemCost: bill.itemCost,
+    total: bill.total,
+    profit: bill.profit,
+    note: labelOverride ?? (table.note || '')
+  };
+}
+
+function confirmPayTable(id, includePending = false) {
+  const t = state.tables[id];
+  const bill = calcTableBill(t, state.menu, state.settings.hourlyRate);
+  const pendings = includePending ? pendingBillsList(t) : [];
+  const patch = {};
+  let collected = 0;
+
+  if (bill.total > 0 || t.startTime) {
+    const record = makeHistoryRecord(t, bill);
+    state.history[record.id] = record;
+    patch[`history/${record.id}`] = record;
+    collected += record.total;
+  }
+  pendings.forEach(sub => {
+    const rec = { ...sub, id: uid(), closedAt: Date.now(), note: sub.label || sub.note || '' };
+    state.history[rec.id] = rec;
+    patch[`history/${rec.id}`] = rec;
+    delete t.pendingBills[sub.id];
+    collected += rec.total;
+  });
+
+  if (collected <= 0 && !t.startTime) {
+    showToast('Bàn đang trống');
+    return;
+  }
+
+  state.tables[id] = {
+    id, name: t.name, startTime: null, pausedMs: 0, pausedAt: null,
+    items: {}, pendingBills: includePending ? {} : (t.pendingBills || {}), note: ''
+  };
+  patch[`tables/${id}`] = state.tables[id];
+  saveLocal();
+  fbWrite('', patch, 'PATCH');
+  closeSheet();
+  showToast(`Đã thu ${t.name}: ${fmtMoney(collected)}`);
+  renderAll();
+}
+
+function confirmDebtTable(id, includePending = false) {
+  const t = state.tables[id];
+  const name = document.getElementById('debtCustomerInput')?.value?.trim();
+  if (!name) { showToast('Nhập tên khách nợ'); return; }
+  const phone = document.getElementById('debtPhoneInput')?.value?.trim() || '';
+  const extraNote = document.getElementById('debtNoteInput')?.value?.trim() || t.note || '';
+  const bill = calcTableBill(t, state.menu, state.settings.hourlyRate);
+  const pendings = includePending ? pendingBillsList(t) : [];
+
+  let total = bill.total, timeFee = bill.timeFee, itemRevenue = bill.itemRevenue, itemCost = bill.itemCost, durationSec = bill.durationSec;
+  let items = [...bill.items];
+  pendings.forEach(sub => {
+    total += Number(sub.total) || 0;
+    timeFee += Number(sub.timeFee) || 0;
+    itemRevenue += Number(sub.itemRevenue) || 0;
+    itemCost += Number(sub.itemCost) || 0;
+    durationSec += Number(sub.durationSec ?? ((sub.durationMin || 0) * 60)) || 0;
+    (sub.items || []).forEach(it => items.push(it));
+  });
+  if (total <= 0) { showToast('Chưa có tiền để ghi nợ'); return; }
+
+  const debtId = uid();
+  const debt = {
+    id: debtId,
+    customerName: name,
+    phone,
+    note: extraNote,
+    tableName: t.name,
+    createdAt: Date.now(),
+    startedAt: t.startTime || Date.now(),
+    closedAt: Date.now(),
+    durationSec,
+    timeFee,
+    items,
+    itemRevenue,
+    itemCost,
+    total,
+    paidAmount: 0,
+    profit: total - itemCost
+  };
+  state.debts[debtId] = debt;
+  state.tables[id] = {
+    id, name: t.name, startTime: null, pausedMs: 0, pausedAt: null,
+    items: {}, pendingBills: includePending ? {} : (t.pendingBills || {}), note: ''
+  };
+  saveLocal();
+  fbWrite('', { [`debts/${debtId}`]: debt, [`tables/${id}`]: state.tables[id] }, 'PATCH');
+  closeSheet();
+  showToast(`Đã ghi nợ ${name}: ${fmtMoney(total)}`);
+  renderAll();
+}
+
+function confirmResetTable(id) {
+  const t = state.tables[id];
+  state.tables[id] = { id, name: t.name, startTime: null, pausedMs: 0, pausedAt: null, items: {}, pendingBills: {}, note: '' };
+  saveLocal();
+  fbWrite(`tables/${id}`, state.tables[id], 'PUT');
+  closeSheet();
+  showToast(`Đã đặt lại ${t.name}`);
+  renderTables();
+}
+
+// ===== Debt Actions =====
+function addManualDebt() {
+  const name = document.getElementById('newDebtName')?.value?.trim();
+  const amount = Math.max(0, Number(String(document.getElementById('newDebtAmount')?.value || '').replace(/\D/g, '')) || 0);
+  const phone = document.getElementById('newDebtPhone')?.value?.trim() || '';
+  const note = document.getElementById('newDebtNote')?.value?.trim() || '';
+  if (!name) { showToast('Nhập tên khách nợ'); return; }
+  if (amount <= 0) { showToast('Nhập số tiền nợ hợp lệ'); return; }
+  const id = uid();
+  const debt = {
+    id, customerName: name, phone, note, tableName: 'Ghi tay',
+    createdAt: Date.now(), startedAt: Date.now(), closedAt: Date.now(),
+    durationSec: 0, timeFee: 0, items: [], itemRevenue: amount, itemCost: 0,
+    total: amount, paidAmount: 0, profit: amount
+  };
+  state.debts[id] = debt;
+  showAddDebtForm = false;
+  saveLocal();
+  fbWrite(`debts/${id}`, debt, 'PUT');
+  showToast(`Đã thêm nợ: ${name} (${fmtMoney(amount)})`);
+  renderDebts();
+  updateDebtBadge();
+}
+
+function settleDebt(id, customAmt = null) {
+  const d = state.debts[id];
+  if (!d) return;
+  const remaining = Math.max(0, d.total - d.paidAmount);
+  const amt = customAmt === null ? remaining : Math.min(remaining, Math.max(0, Number(String(customAmt).replace(/\D/g, '')) || 0));
+  if (amt <= 0) { showToast('Số tiền thu không hợp lệ'); return; }
+
+  const isFull = amt >= remaining;
+  const billId = uid();
+  const record = {
+    id: billId,
+    tableId: 0,
+    tableName: d.tableName || 'Thu nợ',
+    startedAt: d.startedAt || d.createdAt,
+    closedAt: Date.now(),
+    durationSec: isFull ? (d.durationSec || 0) : 0,
+    durationMin: isFull ? Math.round((d.durationSec || 0) / 60) : 0,
+    hourlyRate: 0,
+    timeFee: isFull ? Math.min(amt, d.timeFee || 0) : 0,
+    items: isFull ? (d.items || []) : [],
+    itemRevenue: isFull ? Math.max(0, amt - Math.min(amt, d.timeFee || 0)) : amt,
+    itemCost: isFull ? (d.itemCost || 0) : 0,
+    total: amt,
+    profit: isFull ? (amt - (d.itemCost || 0)) : amt,
+    note: (isFull ? 'Tất toán nợ: ' : 'Trả 1 phần nợ: ') + d.customerName + (d.note ? ' (' + d.note + ')' : '')
+  };
+  state.history[billId] = record;
+
+  if (isFull) {
+    delete state.debts[id];
+    partialPayDebtId = null;
+    fbWrite('', { [`history/${billId}`]: record, [`debts/${id}`]: null }, 'PATCH');
+    showToast(`Đã tất toán nợ ${d.customerName}: ${fmtMoney(amt)}`);
+  } else {
+    d.paidAmount += amt;
+    partialPayDebtId = null;
+    fbWrite('', { [`history/${billId}`]: record, [`debts/${id}/paidAmount`]: d.paidAmount }, 'PATCH');
+    showToast(`Đã thu ${fmtMoney(amt)} từ ${d.customerName}`);
+  }
+  saveLocal();
+  renderAll();
+}
+
+function deleteDebt(id) {
+  if (confirmDeleteDebtId !== id) {
+    confirmDeleteDebtId = id;
+    renderDebts();
+    return;
+  }
+  confirmDeleteDebtId = null;
+  delete state.debts[id];
+  saveLocal();
+  fbWrite(`debts/${id}`, null, 'DELETE');
+  showToast('Đã xóa khoản nợ');
+  renderDebts();
+  updateDebtBadge();
+}
+
+function onDebtSearchInput(val) {
+  debtSearch = val;
+  renderDebtListOnly();
+}
+
+// ===== Menu Actions =====
+function updateHourlyRate(val) {
+  const rate = Math.max(0, Number(String(val).replace(/\D/g, '')) || 0);
+  state.settings.hourlyRate = rate;
+  saveLocal();
+  fbWrite('settings/hourlyRate', rate, 'PUT');
+  renderHeader();
+  renderTables();
+}
+
+function updateMenuItem(id, field, val) {
+  const m = state.menu[id];
+  if (!m) return;
+  if (field === 'name') m.name = String(val || '').trim() || 'Món';
+  else if (field === 'cat') m.cat = CAT_MAP[val] ? val : 'food';
+  else m[field] = Math.max(0, Number(String(val).replace(/\D/g, '')) || 0);
+  saveLocal();
+  fbWrite(`menu/${id}/${field}`, m[field], 'PUT');
+  if (field === 'cat') renderMenu();
+  else renderMenuMarginBadge(id);
+  renderTables();
+}
+
+function addMenuItem() {
+  const id = 'm_' + uid();
+  const maxOrder = Object.values(state.menu).reduce((mx, x) => Math.max(mx, x.order || 0), 0);
+  const cat = CAT_MAP[menuCatFilter] ? menuCatFilter : 'food';
+  state.menu[id] = { id, name: 'Món mới', price: 15000, cost: 0, cat, order: maxOrder + 1 };
+  saveLocal();
+  fbWrite(`menu/${id}`, state.menu[id], 'PUT');
+  renderMenu();
+  showToast(`Đã thêm món vào mục ${CAT_MAP[cat]}`);
+}
+
+function deleteMenuItem(id) {
+  if (confirmDeleteMenuId !== id) {
+    confirmDeleteMenuId = id;
+    renderMenu();
+    return;
+  }
+  confirmDeleteMenuId = null;
+  delete state.menu[id];
+  saveLocal();
+  fbWrite(`menu/${id}`, null, 'DELETE');
+  renderMenu();
+  renderTables();
+  showToast('Đã xóa món');
+}
+
+// ===== Report Actions =====
+function setReportPeriod(p) {
+  reportPeriod = p;
+  renderReport();
+}
+
+function deleteBill(id) {
+  if (confirmDeleteBillId !== id) {
+    confirmDeleteBillId = id;
+    renderReport();
+    return;
+  }
+  confirmDeleteBillId = null;
+  delete state.history[id];
+  saveLocal();
+  fbWrite(`history/${id}`, null, 'DELETE');
+  renderReport();
+  showToast('Đã xóa hóa đơn');
+}
+
+// ===== Settings Actions =====
+function saveShopName(val) {
+  state.settings.shopName = String(val || '').trim() || 'Quán Bi-a';
+  saveLocal();
+  fbWrite('settings/shopName', state.settings.shopName, 'PUT');
+  renderHeader();
+}
+
+function saveAndConnectSync() {
+  const rawUrl = document.getElementById('cfgDbUrl').value;
+  const dbUrl = normalizeDbUrl(rawUrl);
+  if (!dbUrl) {
+    showToast('Dán đường dẫn bắt đầu bằng https://');
+    return;
+  }
+  const room = sanitizeRoom(document.getElementById('cfgRoom')?.value || syncCfg.room || DEFAULT_SYNC_ROOM);
+  const auth = (document.getElementById('cfgAuth')?.value ?? syncCfg.auth ?? '').trim();
+  syncCfg = { dbUrl, room, auth };
+  try { localStorage.setItem(SYNC_KEY, JSON.stringify(syncCfg)); } catch {}
+  document.getElementById('cfgDbUrl').value = dbUrl;
+  const roomEl = document.getElementById('cfgRoom');
+  if (roomEl) roomEl.value = room;
+  connectSync();
+  renderSettings();
+  showToast('Đang kết nối đồng bộ...');
+}
+
+function disableSync() {
+  syncCfg = { dbUrl: '', room: syncCfg.room || DEFAULT_SYNC_ROOM, auth: '' };
+  try { localStorage.setItem(SYNC_KEY, JSON.stringify(syncCfg)); } catch {}
+  disconnectSync();
+  setSyncStatus('off', 'Lưu trên máy');
+  renderSettings();
+  showToast('Đã ngắt đồng bộ');
+}
+
+async function copyShareLink() {
+  const base = normalizeDbUrl(syncCfg.dbUrl);
+  if (!base) { showToast('Hãy kết nối đồng bộ trước'); return; }
+  const url = new URL(location.href.split('?')[0]);
+  url.searchParams.set('db', base);
+  url.searchParams.set('room', sanitizeRoom(syncCfg.room));
+  if (syncCfg.auth) url.searchParams.set('auth', syncCfg.auth);
+  const link = url.toString();
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: state.settings.shopName || 'Tính Tiền Bi-a', text: 'Mở link này để cùng tính tiền quán:', url: link });
+      return;
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(link);
+    showToast('Đã sao chép link gửi cho bố');
+  } catch {
+    const ta = document.getElementById('backupBox');
+    if (ta) { ta.value = link; ta.select(); }
+    showToast('Đã hiện link ở ô bên dưới để sao chép');
+  }
+}
+
+async function copyBackupJson() {
+  const json = JSON.stringify(state);
+  try {
+    await navigator.clipboard.writeText(json);
+    showToast('Đã sao chép bản sao lưu JSON');
+  } catch {
+    const ta = document.getElementById('backupBox');
+    if (ta) { ta.value = json; ta.select(); }
+    showToast('Đã xuất JSON ở ô bên dưới');
+  }
+}
+
+function restoreBackupJson() {
+  const raw = document.getElementById('backupBox')?.value?.trim();
+  if (!raw) { showToast('Dán dữ liệu JSON vào ô trước'); return; }
+  try {
+    const parsed = JSON.parse(raw);
+    state = normalizeState(parsed);
+    saveLocal();
+    fbWrite('', state, 'PUT');
+    renderAll();
+    showToast('Đã khôi phục dữ liệu');
+  } catch {
+    showToast('Dữ liệu JSON không hợp lệ');
+  }
+}
+
+// ===== Rendering =====
+function renderHeader() {
+  document.getElementById('shopTitle').textContent = state.settings.shopName || 'Quán Bi-a';
+  document.getElementById('rateSub').textContent = `${fmtMoney(state.settings.hourlyRate)} / giờ · ${TABLE_COUNT} bàn`;
+}
+
+function updateDebtBadge() {
+  const count = Object.keys(state.debts || {}).length;
+  const el = document.getElementById('debtBadge');
+  if (!el) return;
+  el.textContent = count > 99 ? '99+' : count;
+  el.classList.toggle('hidden', count <= 0);
+}
+
+function renderTables() {
+  const el = document.getElementById('tab-tables');
+  if (!el) return;
+  const now = Date.now();
+  let activeCount = 0, runningTotal = 0;
+  let cards = '';
+  for (let i = 1; i <= TABLE_COUNT; i++) {
+    const t = state.tables[i];
+    const bill = calcTableBill(t, state.menu, state.settings.hourlyRate, now);
+    const pList = pendingBillsList(t);
+    const pTotal = pList.reduce((s, p) => s + (Number(p.total) || 0), 0);
+    const isPlaying = Boolean(t.startTime);
+    const isPaused = Boolean(t.pausedAt);
+    const hasActivity = isPlaying || bill.itemCount > 0 || pList.length > 0;
+    if (hasActivity) { activeCount++; runningTotal += bill.total + pTotal; }
+    const cls = isPaused ? 'paused' : isPlaying ? 'active' : '';
+    const statusBadge = isPaused
+      ? '<span class="badge amber">Tạm dừng</span>'
+      : isPlaying
+        ? '<span class="badge green">Đang chơi</span>'
+        : (bill.itemCount > 0 || pList.length > 0)
+          ? '<span class="badge blue">Chưa thu</span>'
+          : '<span class="badge">Trống</span>';
+    cards += `
+      <button class="table-card glass ${cls}" onclick="openTable(${i})">
+        <div class="table-head">
+          <span class="table-name">${esc(t.name)}</span>
+          ${statusBadge}
+        </div>
+        <div class="table-timer num ${isPlaying ? '' : 'idle'}" id="t-timer-${i}">${isPlaying ? fmtDuration(bill.elapsedMs) : '00:00:00'}</div>
+        ${pList.length > 0 ? `<span class="table-cut-hint num">${pList.length} bill cắt · ${fmtMoney(pTotal)}</span>` : ''}
+        <div class="table-foot">
+          <span class="table-total num" id="t-total-${i}">${hasActivity ? fmtMoney(bill.total + pTotal) : '0đ'}</span>
+          ${bill.itemCount > 0 ? `<span class="table-items-hint num">${bill.itemCount} món</span>` : (isPlaying ? `<span class="table-items-hint num">từ ${fmtClock(t.startTime)}</span>` : '')}
+        </div>
+      </button>`;
+  }
+
+  el.innerHTML = `
+    <div class="summary-strip glass">
+      <div>
+        <div class="kpi-label">Bàn đang mở</div>
+        <div class="kpi-val num">${activeCount} / ${TABLE_COUNT} bàn</div>
+      </div>
+      <div style="text-align:right">
+        <div class="kpi-label">Tạm tính hiện tại</div>
+        <div class="kpi-val num" id="t-summary-total" style="color:var(--green)">${fmtMoney(runningTotal)}</div>
+      </div>
+    </div>
+    <div class="tables-grid">${cards}</div>
+  `;
+}
+
+function buildOrderRowsHtml(t) {
+  const allItems = sortedMenu(state.menu);
+  const q = normSearch(orderSearch);
+  const filtered = allItems.filter(m => {
+    const qty = Math.max(0, Math.floor(Number(t.items[m.id]) || 0));
+    if (orderCatFilter === 'selected' && qty <= 0) return false;
+    if (CAT_MAP[orderCatFilter] && m.cat !== orderCatFilter) return false;
+    if (q && !normSearch(m.name).includes(q)) return false;
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    return `<div class="empty">${orderCatFilter === 'selected' ? 'Chưa gọi món nào' : 'Không tìm thấy món phù hợp'}</div>`;
+  }
+
+  const cardHtml = m => {
+    const qty = Math.max(0, Math.floor(Number(t.items[m.id]) || 0));
+    const safeId = esc(m.id);
+    const safeName = esc(m.name);
+    if (qty > 0) {
+      return `
+        <div class="order-card has" onclick="changeItemQty(${t.id}, '${safeId}', 1)" role="button" aria-label="Thêm ${safeName}">
+          <div class="order-card-top">
+            <div style="min-width:0">
+              <div class="order-name">${safeName}</div>
+              <div class="order-price num">${fmtMoney(m.price)}</div>
+              <div class="order-sub num">= ${fmtMoney(m.price * qty)}</div>
+            </div>
+            <span class="order-qty-badge num">×${qty}</span>
+          </div>
+          <div class="order-card-controls">
+            <button class="step-btn" onclick="event.stopPropagation();changeItemQty(${t.id}, '${safeId}', -1)" aria-label="Giảm ${safeName}">−</button>
+            <span class="step-qty num">${qty}</span>
+            <button class="step-btn plus" onclick="event.stopPropagation();changeItemQty(${t.id}, '${safeId}', 1)" aria-label="Thêm ${safeName}">+</button>
+          </div>
+        </div>`;
+    }
+    return `
+      <div class="order-card" onclick="changeItemQty(${t.id}, '${safeId}', 1)" role="button" aria-label="Thêm ${safeName}">
+        <div class="order-card-top">
+          <div class="order-name">${safeName}</div>
+          <span class="order-add-pill" aria-hidden="true">+</span>
+        </div>
+        <div class="order-price num">${fmtMoney(m.price)}${orderCatFilter === 'all' ? '' : ` · ${CAT_MAP[m.cat] || ''}`}</div>
+      </div>`;
+  };
+
+  if (orderCatFilter === 'all' && !q) {
+    return CATEGORIES.map(cat => {
+      const group = filtered.filter(m => m.cat === cat.id);
+      if (!group.length) return '';
+      return `<div class="cat-heading">${cat.label} (${group.length})</div><div class="order-grid">${group.map(cardHtml).join('')}</div>`;
+    }).join('');
+  }
+  return `<div class="order-grid">${filtered.map(cardHtml).join('')}</div>`;
+}
+
+function renderOrderListOnly() {
+  if (!activeTableId) return;
+  const t = state.tables[activeTableId];
+  const listEl = document.getElementById('orderListContainer');
+  if (listEl) listEl.innerHTML = buildOrderRowsHtml(t);
+  document.querySelectorAll('#orderCatChips .chip').forEach(ch => {
+    ch.classList.toggle('active', ch.dataset.cat === orderCatFilter);
+  });
+}
+
+let _lastSheetKey = '';
+function renderSheet() {
+  if (!activeTableId) return;
+  const sheetBodyEl = document.getElementById('sheetBody');
+  const nextSheetKey = activeTableId + ':' + (sheetMode || 'order');
+  const prevScrollTop = (sheetBodyEl && _lastSheetKey === nextSheetKey) ? sheetBodyEl.scrollTop : 0;
+  _lastSheetKey = nextSheetKey;
+  const t = state.tables[activeTableId];
+  const bill = calcTableBill(t, state.menu, state.settings.hourlyRate);
+  const pList = pendingBillsList(t);
+  const pTotal = pList.reduce((s, p) => s + (Number(p.total) || 0), 0);
+  document.getElementById('sheetTitle').textContent = t.name;
+
+  let topPanel = '';
+  if (sheetMode === 'editTime') {
+    const startVal = fmtClock(t.startTime || Date.now(), true);
+    topPanel = `
+      <div class="timer-panel">
+        <div class="field">
+          <label>Chọn giờ bắt đầu (Giờ:Phút:Giây)</label>
+          <input id="editStartInput" type="time" step="1" value="${startVal}">
+        </div>
+        <div class="row" style="margin-top:10px;flex-wrap:wrap">
+          <button class="btn sm" onclick="shiftStartTime(${t.id}, -900)">-15p</button>
+          <button class="btn sm" onclick="shiftStartTime(${t.id}, -300)">-5p</button>
+          <button class="btn sm" onclick="shiftStartTime(${t.id}, 300)">+5p</button>
+          <button class="btn sm" onclick="shiftStartTime(${t.id}, 900)">+15p</button>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn" style="flex:1" onclick="sheetMode=null;renderSheet()">Hủy</button>
+          <button class="btn primary" style="flex:1" onclick="saveStartTime(${t.id})">Lưu giờ</button>
+        </div>
+      </div>`;
+  } else {
+    topPanel = `
+      <div class="timer-panel">
+        <div class="row-between">
+          <div>
+            <div class="small muted">${t.startTime ? (t.pausedAt ? 'Đang tạm dừng' : 'Bắt đầu lúc ' + fmtClock(t.startTime, true)) : 'Chưa bấm giờ'}</div>
+            <div class="timer-big num" id="sheetTimer">${fmtDuration(bill.elapsedMs)}</div>
+          </div>
+          <div class="row" style="gap:6px">
+            ${!t.startTime
+              ? `<button class="btn green" onclick="startTable(${t.id})">Bắt đầu</button>`
+              : `
+                <button class="btn sm" onclick="sheetMode='editTime';renderSheet()">Sửa giờ</button>
+                <button class="btn sm ${t.pausedAt ? 'green' : 'amber'}" onclick="togglePauseTable(${t.id})">${t.pausedAt ? 'Tiếp tục' : 'Tạm dừng'}</button>
+              `
+            }
+          </div>
+        </div>
+        <div class="bill-bar">
+          <div><div class="lbl">Tiền giờ</div><div class="val num" id="sheetTimeFee">${fmtMoney(bill.timeFee)}</div></div>
+          <div><div class="lbl">Tiền đồ (${bill.itemCount})</div><div class="val num">${fmtMoney(bill.itemRevenue)}</div></div>
+          <div><div class="lbl">Ca hiện tại</div><div class="val num" id="sheetTotal" style="color:var(--green)">${fmtMoney(bill.total)}</div></div>
+        </div>
+        <div class="small muted num" style="text-align:center;margin-top:6px">
+          Vốn đồ: ${fmtMoney(bill.itemCost)} · Lãi tạm tính: <strong style="color:var(--green)">${fmtMoney(bill.profit)}</strong>
+        </div>
+      </div>`;
+  }
+
+  let pendingBlock = '';
+  if (pList.length > 0 && sheetMode === null) {
+    pendingBlock = `
+      <div class="card-title" style="margin:4px 2px 6px">
+        <span>Bill đã cắt giờ (chưa thanh toán)</span>
+        <span class="badge amber num">${fmtMoney(pTotal)}</span>
+      </div>
+      ${pList.map(sub => `
+        <div class="pending-card">
+          <div class="pending-head">
+            <div>
+              <strong>${esc(sub.label)}</strong>
+              <div class="small muted num">${fmtDuration(billDurationMs(sub))} · ${fmtClock(sub.startedAt)} → ${fmtClock(sub.closedAt)}</div>
+            </div>
+            <strong class="num" style="font-size:17px">${fmtMoney(sub.total)}</strong>
+          </div>
+          <div class="small num">Tiền giờ: ${fmtMoney(sub.timeFee)}${(sub.items || []).length ? ' · ' + sub.items.map(it => `${esc(it.name)}×${it.qty}`).join(', ') : ''}</div>
+          <div class="pending-actions">
+            <button class="btn sm green" style="flex:1" onclick="payPendingBill(${t.id}, '${esc(sub.id)}')">Thu tiền</button>
+            <button class="btn sm amber" style="flex:1" onclick="openPendingDebt(${t.id}, '${esc(sub.id)}')">Ghi nợ</button>
+            <button class="btn sm ${confirmDeletePendingId === sub.id ? 'danger-solid' : 'danger'}" onclick="deletePendingBill(${t.id}, '${esc(sub.id)}')">${confirmDeletePendingId === sub.id ? 'Xác nhận' : 'Xóa'}</button>
+          </div>
+        </div>
+      `).join('')}
+    `;
+  }
+
+  let confirmBlock = '';
+  if (sheetMode === 'cut') {
+    const pv = calcCutPreview(t.id);
+    confirmBlock = `
+      <div class="confirm-box amber">
+        <div style="font-weight:800;font-size:16px;margin-bottom:6px">Cắt giờ &amp; chia bill (chưa thu tiền)</div>
+        <div class="field" style="margin-bottom:8px">
+          <label>Tên ca / khách</label>
+          <input id="cutLabelInput" type="text" placeholder="Ví dụ: Ca 1, Anh Nam..." value="Ca cắt ${pList.length + 1}">
+        </div>
+        <div class="bill-line"><span>Giờ chơi cắt (${fmtDuration(pv.elapsedMs)})</span><strong class="num">${fmtMoney(pv.timeFee)}</strong></div>
+        ${bill.items.length ? `<div class="small muted" style="margin:6px 0 4px;font-weight:700">Chọn số lượng đồ đưa vào bill cắt (phần còn lại ở lại bàn):</div>` : ''}
+        ${bill.items.map(it => `
+          <div class="row-between" style="padding:5px 0;border-bottom:1px dashed var(--line)">
+            <div>
+              <strong>${esc(it.name)}</strong> <span class="small muted num">(${fmtMoney(it.price)} · đang có ${it.qty})</span>
+            </div>
+            <div class="stepper">
+              <button class="step-btn" style="width:38px;height:38px" onclick="changeCutQty(${t.id}, '${esc(it.id)}', -1)">−</button>
+              <span class="step-qty num" id="cut-qty-${esc(it.id)}" style="font-size:16px">${cutDraft[it.id] ?? 0}</span>
+              <button class="step-btn plus" style="width:38px;height:38px" onclick="changeCutQty(${t.id}, '${esc(it.id)}', 1)">+</button>
+            </div>
+          </div>
+        `).join('')}
+        <div class="bill-line" style="margin-top:8px;font-size:17px">
+          <strong>Tổng bill cắt</strong><strong class="num" id="cutTotalVal">${fmtMoney(pv.total)}</strong>
+        </div>
+        <label class="check-row">
+          <input id="cutKeepRunning" type="checkbox" checked>
+          <span>Tự chạy tiếp giờ mới cho ${esc(t.name)}</span>
+        </label>
+        <div class="row" style="margin-top:12px">
+          <button class="btn" style="flex:1" onclick="sheetMode=null;renderSheet()">Hủy</button>
+          <button class="btn amber" style="flex:1.4" onclick="confirmCutBill(${t.id})">Lưu bill cắt</button>
+        </div>
+      </div>`;
+  } else if (sheetMode === 'pay') {
+    const grandTotal = bill.total + pTotal;
+    confirmBlock = `
+      <div class="confirm-box">
+        <div style="font-weight:800;font-size:16px;margin-bottom:6px">Xác nhận thanh toán ${esc(t.name)}</div>
+        <div class="bill-line"><span>Tiền giờ (${fmtDuration(bill.elapsedMs)})</span><strong class="num">${fmtMoney(bill.timeFee)}</strong></div>
+        ${bill.items.map(it => `<div class="bill-line"><span>${esc(it.name)} × ${it.qty}</span><span class="num">${fmtMoney(it.price * it.qty)}</span></div>`).join('')}
+        ${pList.length > 0 ? `<div class="bill-line" style="color:var(--amber)"><span>+ ${pList.length} bill cắt chưa thu</span><strong class="num">${fmtMoney(pTotal)}</strong></div>` : ''}
+        <div class="bill-line" style="border-top:1px dashed var(--line);margin-top:6px;padding-top:6px;font-size:17px">
+          <strong>${pList.length > 0 ? 'Tổng ca hiện tại' : 'Tổng khách trả'}</strong><strong class="num" style="color:var(--green)">${fmtMoney(bill.total)}</strong>
+        </div>
+        <div class="stack" style="margin-top:12px">
+          <div class="row">
+            <button class="btn" style="flex:1" onclick="sheetMode=null;renderSheet()">Quay lại</button>
+            <button class="btn green" style="flex:1.3" onclick="confirmPayTable(${t.id}, false)">Thu ca này</button>
+          </div>
+          ${pList.length > 0 ? `<button class="btn primary block" onclick="confirmPayTable(${t.id}, true)">Thu tất cả (${fmtMoney(grandTotal)})</button>` : ''}
+          <button class="btn amber block" onclick="sheetMode='debt';renderSheet()">Khách ghi nợ (chưa trả)</button>
+        </div>
+      </div>`;
+  } else if (sheetMode === 'debt' || sheetMode === 'pendingDebt') {
+    const isPending = sheetMode === 'pendingDebt';
+    const sub = isPending ? t.pendingBills?.[activePendingId] : null;
+    const debtSum = isPending ? (sub?.total || 0) : bill.total;
+    confirmBlock = `
+      <div class="confirm-box amber">
+        <div style="font-weight:800;font-size:16px;margin-bottom:8px">Ghi nợ ${isPending ? esc(sub?.label || '') : esc(t.name)} · <span class="num">${fmtMoney(debtSum)}</span></div>
+        <div class="stack">
+          <div class="field">
+            <label>Tên khách nợ *</label>
+            <input id="debtCustomerInput" type="text" placeholder="Ví dụ: Anh Hùng, Minh..." value="">
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Số điện thoại</label>
+              <input id="debtPhoneInput" type="tel" placeholder="Tùy chọn">
+            </div>
+            <div class="field">
+              <label>Ghi chú</label>
+              <input id="debtNoteInput" type="text" placeholder="Tùy chọn" value="${esc(isPending ? (sub?.label || '') : (t.note || ''))}">
+            </div>
+          </div>
+          <div class="row">
+            <button class="btn" style="flex:1" onclick="sheetMode=null;activePendingId=null;renderSheet()">Hủy</button>
+            <button class="btn amber" style="flex:1.4" onclick="${isPending ? `confirmPendingDebt(${t.id}, '${esc(activePendingId)}')` : `confirmDebtTable(${t.id}, false)`}">Lưu ghi nợ</button>
+          </div>
+          ${!isPending && pList.length > 0 ? `<button class="btn primary block" onclick="confirmDebtTable(${t.id}, true)">Ghi nợ cả ${pList.length} bill cắt (${fmtMoney(bill.total + pTotal)})</button>` : ''}
+        </div>
+      </div>`;
+  } else if (sheetMode === 'reset') {
+    confirmBlock = `
+      <div class="confirm-box danger">
+        <div style="font-weight:800;font-size:15px;margin-bottom:4px">Đặt lại ${esc(t.name)} không lưu doanh thu?</div>
+        <div class="muted small">Toàn bộ giờ chơi, đồ đã gọi và bill cắt của bàn này sẽ bị xóa.</div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn" style="flex:1" onclick="sheetMode=null;renderSheet()">Hủy</button>
+          <button class="btn danger-solid" style="flex:1" onclick="confirmResetTable(${t.id})">Xóa & Đặt lại</button>
+        </div>
+      </div>`;
+  }
+
+  const counts = { food: 0, drink: 0, smoke: 0 };
+  sortedMenu(state.menu).forEach(m => { if (counts[m.cat] != null) counts[m.cat]++; });
+
+  document.getElementById('sheetBody').innerHTML = `
+    ${topPanel}
+    ${confirmBlock}
+    ${pendingBlock}
+    <div class="order-toolbar">
+      <input class="order-search" type="search" inputmode="search" placeholder="Tìm nhanh món (ví dụ: muc, tiger, thuoc...)" value="${esc(orderSearch)}" oninput="onOrderSearchInput(this.value)">
+      <div class="chips" id="orderCatChips">
+        <button class="chip ${orderCatFilter==='all'?'active':''}" data-cat="all" onclick="setOrderCat('all')">Tất cả</button>
+        <button class="chip ${orderCatFilter==='drink'?'active':''}" data-cat="drink" onclick="setOrderCat('drink')">Đồ uống (${counts.drink})</button>
+        <button class="chip ${orderCatFilter==='food'?'active':''}" data-cat="food" onclick="setOrderCat('food')">Đồ ăn (${counts.food})</button>
+        <button class="chip ${orderCatFilter==='smoke'?'active':''}" data-cat="smoke" onclick="setOrderCat('smoke')">Thuốc lá (${counts.smoke})</button>
+        <button class="chip ${orderCatFilter==='selected'?'active':(bill.itemCount>0?'has-items':'')}" data-cat="selected" onclick="setOrderCat('selected')">Đã gọi (${bill.itemCount})</button>
+      </div>
+    </div>
+    <div id="orderListContainer">${buildOrderRowsHtml(t)}</div>
+    <div class="field" style="margin-top:10px">
+      <label>Ghi chú bàn</label>
+      <input type="text" value="${esc(t.note)}" placeholder="Ví dụ: khách quen, bàn góc..." onchange="updateTableNote(${t.id}, this.value)">
+    </div>
+  `;
+
+  const hasAny = t.startTime || bill.itemCount > 0 || pList.length > 0;
+  document.getElementById('sheetFoot').innerHTML = `
+    <div class="row" style="gap:6px">
+      <button class="btn danger" onclick="sheetMode='reset';renderSheet()" ${!hasAny ? 'disabled style="opacity:.45"' : ''}>Đặt lại</button>
+      <button class="btn amber" onclick="openCutMode(${t.id})" ${!t.startTime && bill.itemCount === 0 ? 'disabled style="opacity:.45"' : ''}>Cắt giờ</button>
+      <button class="btn green" style="flex:1" id="sheetPayBtn" onclick="sheetMode='pay';renderSheet()" ${!hasAny ? 'disabled style="opacity:.45"' : ''}>Thu ${fmtMoney(bill.total + pTotal)}</button>
+    </div>
+  `;
+  if (sheetBodyEl && prevScrollTop > 0) sheetBodyEl.scrollTop = prevScrollTop;
+}
+
+function renderMenuMarginBadge(id) {
+  const el = document.getElementById('margin-' + id);
+  const m = state.menu[id];
+  if (!el || !m) return;
+  const diff = m.price - m.cost;
+  if (m.cost === 0) {
+    el.innerHTML = `<span class="badge amber">Chưa nhập giá vốn</span><span class="num muted">Tạm tính lãi: ${fmtMoney(m.price)}</span>`;
+  } else if (diff >= 0) {
+    el.innerHTML = `<span class="badge green">Lãi +${fmtMoney(diff)} / món</span><span class="num muted">Biên: ${m.price > 0 ? Math.round((diff / m.price) * 100) : 0}%</span>`;
+  } else {
+    el.innerHTML = `<span class="badge red">Lỗ ${fmtMoney(diff)} / món</span><span class="num muted">Kiểm tra lại giá</span>`;
+  }
+}
+
+function renderMenu() {
+  const el = document.getElementById('tab-menu');
+  const allItems = sortedMenu(state.menu);
+  const counts = { food: 0, drink: 0, smoke: 0 };
+  allItems.forEach(m => { if (counts[m.cat] != null) counts[m.cat]++; });
+  const items = menuCatFilter === 'all' ? allItems : allItems.filter(m => m.cat === menuCatFilter);
+
+  el.innerHTML = `
+    <div class="card glass">
+      <div class="card-title">Giá tiền giờ chơi</div>
+      <div class="field">
+        <label>Giá 1 giờ (đ)</label>
+        <input type="text" inputmode="numeric" value="${state.settings.hourlyRate}" onchange="updateHourlyRate(this.value)">
+      </div>
+      <div class="muted small" style="margin-top:8px">Sửa giá bán, giá nhập hoặc nhóm món ở dưới — tự lưu &amp; tự đồng bộ ngay.</div>
+    </div>
+
+    <div class="chips" style="margin-bottom:8px">
+      <button class="chip ${menuCatFilter==='all'?'active':''}" onclick="menuCatFilter='all';renderMenu()">Tất cả (${allItems.length})</button>
+      <button class="chip ${menuCatFilter==='drink'?'active':''}" onclick="menuCatFilter='drink';renderMenu()">Đồ uống (${counts.drink})</button>
+      <button class="chip ${menuCatFilter==='food'?'active':''}" onclick="menuCatFilter='food';renderMenu()">Đồ ăn (${counts.food})</button>
+      <button class="chip ${menuCatFilter==='smoke'?'active':''}" onclick="menuCatFilter='smoke';renderMenu()">Thuốc lá (${counts.smoke})</button>
+    </div>
+
+    <div class="row-between" style="margin:6px 4px 10px">
+      <strong style="font-size:16px">${menuCatFilter==='all' ? 'Thực đơn' : CAT_MAP[menuCatFilter]} (${items.length} món)</strong>
+      <button class="btn primary sm" onclick="addMenuItem()">+ Thêm món${menuCatFilter==='all' ? '' : ' (' + CAT_MAP[menuCatFilter] + ')'}</button>
+    </div>
+
+    ${items.length === 0 ? `<div class="card glass empty">Chưa có món trong mục này. Bấm <strong>+ Thêm món</strong> để thêm!</div>` : items.map(m => `
+      <div class="menu-item-card glass">
+        <div class="menu-item-head">
+          <input type="text" value="${esc(m.name)}" aria-label="Tên món" onchange="updateMenuItem('${esc(m.id)}','name',this.value)">
+          <button class="btn ${confirmDeleteMenuId === m.id ? 'danger-solid' : 'danger'} sm" onclick="deleteMenuItem('${esc(m.id)}')">${confirmDeleteMenuId === m.id ? 'Xác nhận' : 'Xóa'}</button>
+        </div>
+        <select class="cat-select" aria-label="Nhóm món" onchange="updateMenuItem('${esc(m.id)}','cat',this.value)">
+          ${CATEGORIES.map(c => `<option value="${c.id}" ${m.cat === c.id ? 'selected' : ''}>Nhóm: ${c.label}</option>`).join('')}
+        </select>
+        <div class="grid-2">
+          <div class="field">
+            <label>Giá bán (đ)</label>
+            <input type="text" inputmode="numeric" value="${m.price}" onchange="updateMenuItem('${esc(m.id)}','price',this.value)">
+          </div>
+          <div class="field">
+            <label>Giá nhập / vốn (đ)</label>
+            <input type="text" inputmode="numeric" value="${m.cost}" onchange="updateMenuItem('${esc(m.id)}','cost',this.value)">
+          </div>
+        </div>
+        <div class="margin-line" id="margin-${esc(m.id)}"></div>
+      </div>
+    `).join('')}
+  `;
+  items.forEach(m => renderMenuMarginBadge(m.id));
+}
+
+// ===== Debts Tab =====
+function buildDebtListHtml() {
+  const q = normSearch(debtSearch);
+  const debts = Object.values(state.debts || {})
+    .filter(d => !q || normSearch(d.customerName).includes(q) || normSearch(d.phone).includes(q) || normSearch(d.note).includes(q))
+    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+  if (debts.length === 0) {
+    return `<div class="card glass empty">${q ? 'Không tìm thấy khách nợ này.' : 'Không có ai đang nợ tiền.'}</div>`;
+  }
+  return debts.map(d => {
+    const remaining = Math.max(0, d.total - d.paidAmount);
+    return `
+      <div class="bill-item glass">
+        <button class="bill-summary" onclick="expandedDebtId = expandedDebtId==='${esc(d.id)}'?null:'${esc(d.id)}'; partialPayDebtId=null; confirmDeleteDebtId=null; renderDebtListOnly()">
+          <div style="min-width:0">
+            <div style="font-weight:800;font-size:16px">${esc(d.customerName)} <span class="muted small">· ${esc(d.tableName || '')}</span></div>
+            <div class="muted small">${fmtDateTime(d.createdAt)}${d.phone ? ' · ' + esc(d.phone) : ''}${d.note ? ' · ' + esc(d.note) : ''}</div>
+          </div>
+          <div style="text-align:right;flex-shrink:0">
+            <div class="num" style="font-weight:800;font-size:17px;color:var(--amber)">${fmtMoney(remaining)}</div>
+            ${d.paidAmount > 0 ? `<div class="num small" style="color:var(--green);font-weight:700">Đã trả ${fmtMoney(d.paidAmount)}</div>` : ''}
+          </div>
+        </button>
+        ${partialPayDebtId === d.id ? `
+          <div class="bill-detail">
+            <div class="row">
+              <input id="partialAmtInput-${esc(d.id)}" type="text" inputmode="numeric" placeholder="Nhập số tiền khách trả..." value="${remaining}">
+              <button class="btn green sm" onclick="settleDebt('${esc(d.id)}', document.getElementById('partialAmtInput-${esc(d.id)}').value)">Thu</button>
+            </div>
+          </div>
+        ` : ''}
+        <div class="pending-actions" style="margin-top:9px">
+          <button class="btn sm green" style="flex:1" onclick="settleDebt('${esc(d.id)}')">Trả hết</button>
+          <button class="btn sm primary" style="flex:1" onclick="partialPayDebtId = partialPayDebtId==='${esc(d.id)}'?null:'${esc(d.id)}'; renderDebtListOnly()">Trả 1 phần</button>
+          <button class="btn sm ${confirmDeleteDebtId === d.id ? 'danger-solid' : 'danger'}" onclick="deleteDebt('${esc(d.id)}')">${confirmDeleteDebtId === d.id ? 'Xác nhận' : 'Xóa'}</button>
+        </div>
+        ${expandedDebtId === d.id ? `
+          <div class="bill-detail">
+            ${billDurationMs(d) > 0 ? `<div class="bill-line"><span>Tiền giờ (${fmtDuration(billDurationMs(d))})</span><span class="num">${fmtMoney(d.timeFee)}</span></div>` : ''}
+            ${(d.items || []).map(it => `<div class="bill-line"><span>${esc(it.name)} × ${it.qty}</span><span class="num">${fmtMoney(it.price * it.qty)}</span></div>`).join('')}
+            <div class="bill-line" style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)">
+              <span>Tổng gốc: ${fmtMoney(d.total)}</span>
+              <strong style="color:var(--amber)">Còn nợ: ${fmtMoney(remaining)}</strong>
+            </div>
+          </div>
+        ` : ''}
+      </div>`;
+  }).join('');
+}
+
+function renderDebtListOnly() {
+  const el = document.getElementById('debtListContainer');
+  if (el) el.innerHTML = buildDebtListHtml();
+}
+
+function renderDebts() {
+  const el = document.getElementById('tab-debts');
+  const all = Object.values(state.debts || {});
+  const totalOwed = all.reduce((s, d) => s + Math.max(0, d.total - d.paidAmount), 0);
+
+  el.innerHTML = `
+    <div class="hero-debt glass">
+      <div class="muted" style="font-weight:700">Tổng tiền khách đang nợ (${all.length} khoản)</div>
+      <div class="big num">${fmtMoney(totalOwed)}</div>
+      <div class="muted small">Khi bấm <strong>Trả hết</strong> hoặc <strong>Trả 1 phần</strong>, tiền tự cộng vào tab <strong>Doanh thu</strong> hôm nay.</div>
+    </div>
+
+    <div class="row" style="margin-bottom:10px">
+      <input type="search" inputmode="search" placeholder="Tìm tên / SĐT khách nợ..." value="${esc(debtSearch)}" oninput="onDebtSearchInput(this.value)">
+      <button class="btn primary" onclick="showAddDebtForm = !showAddDebtForm; renderDebts()">${showAddDebtForm ? 'Đóng' : '+ Thêm'}</button>
+    </div>
+
+    ${showAddDebtForm ? `
+      <div class="card glass">
+        <div class="card-title">Thêm khoản nợ tay</div>
+        <div class="stack">
+          <div class="grid-2">
+            <div class="field"><label>Tên khách *</label><input id="newDebtName" type="text" placeholder="Ví dụ: Anh Tuấn"></div>
+            <div class="field"><label>Số tiền nợ (đ) *</label><input id="newDebtAmount" type="text" inputmode="numeric" placeholder="50000"></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>SĐT</label><input id="newDebtPhone" type="tel" placeholder="Tùy chọn"></div>
+            <div class="field"><label>Ghi chú</label><input id="newDebtNote" type="text" placeholder="Lý do nợ..."></div>
+          </div>
+          <button class="btn amber block" onclick="addManualDebt()">Lưu khoản nợ</button>
+        </div>
+      </div>
+    ` : ''}
+
+    <div id="debtListContainer">${buildDebtListHtml()}</div>
+  `;
+}
+
+// ===== Report Tab =====
+function getPeriodBills(period) {
+  const now = new Date();
+  const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const startYesterday = startToday - 86400000;
+  const startMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+  return Object.values(state.history || {})
+    .filter(b => b && b.closedAt)
+    .filter(b => {
+      if (period === 'today') return b.closedAt >= startToday;
+      if (period === 'yesterday') return b.closedAt >= startYesterday && b.closedAt < startToday;
+      if (period === 'month') return b.closedAt >= startMonth;
+      return true;
+    })
+    .sort((a, b) => b.closedAt - a.closedAt);
+}
+
+function renderReport() {
+  const el = document.getElementById('tab-report');
+  const bills = getPeriodBills(reportPeriod);
+  let totalRev = 0, totalTime = 0, totalItemRev = 0, totalCost = 0, totalProfit = 0;
+  const itemAgg = {};
+  bills.forEach(b => {
+    totalRev += Number(b.total) || 0;
+    totalTime += Number(b.timeFee) || 0;
+    totalItemRev += Number(b.itemRevenue) || 0;
+    totalCost += Number(b.itemCost) || 0;
+    totalProfit += Number(b.profit) || 0;
+    (b.items || []).forEach(it => {
+      if (!itemAgg[it.name]) itemAgg[it.name] = { name: it.name, qty: 0, rev: 0, cost: 0 };
+      itemAgg[it.name].qty += Number(it.qty) || 0;
+      itemAgg[it.name].rev += (Number(it.price) || 0) * (Number(it.qty) || 0);
+      itemAgg[it.name].cost += (Number(it.cost) || 0) * (Number(it.qty) || 0);
+    });
+  });
+  const aggList = Object.values(itemAgg).sort((a, b) => b.qty - a.qty);
+
+  el.innerHTML = `
+    <div class="seg glass">
+      <button class="${reportPeriod==='today'?'active':''}" onclick="setReportPeriod('today')">Hôm nay</button>
+      <button class="${reportPeriod==='yesterday'?'active':''}" onclick="setReportPeriod('yesterday')">Hôm qua</button>
+      <button class="${reportPeriod==='month'?'active':''}" onclick="setReportPeriod('month')">Tháng này</button>
+      <button class="${reportPeriod==='all'?'active':''}" onclick="setReportPeriod('all')">Tất cả</button>
+    </div>
+
+    <div class="hero-profit glass">
+      <div class="muted" style="font-weight:700">Lãi ròng (${bills.length} hóa đơn đã thu)</div>
+      <div class="big num">${fmtMoney(totalProfit)}</div>
+      <div class="kpi-grid">
+        <div class="kpi-box"><div class="lbl">Tổng thu</div><div class="val num">${fmtMoney(totalRev)}</div></div>
+        <div class="kpi-box"><div class="lbl">Tiền vốn đồ</div><div class="val num" style="color:var(--red)">${fmtMoney(totalCost)}</div></div>
+        <div class="kpi-box"><div class="lbl">Tiền giờ chơi</div><div class="val num">${fmtMoney(totalTime)}</div></div>
+        <div class="kpi-box"><div class="lbl">Tiền đồ bán</div><div class="val num">${fmtMoney(totalItemRev)}</div></div>
+      </div>
+    </div>
+
+    ${aggList.length ? `
+      <div class="card glass">
+        <div class="card-title">Thống kê món đã bán</div>
+        ${aggList.map(a => `
+          <div class="bill-line">
+            <span><strong>${esc(a.name)}</strong> × ${a.qty}</span>
+            <span class="num">Thu ${fmtMoney(a.rev)} · <strong style="color:var(--green)">Lãi ${fmtMoney(a.rev - a.cost)}</strong></span>
+          </div>
+        `).join('')}
+      </div>
+    ` : ''}
+
+    <div class="card-title" style="margin:14px 4px 10px">Lịch sử hóa đơn</div>
+    ${bills.length === 0 ? '<div class="card glass empty">Chưa có hóa đơn nào trong khoảng thời gian này.</div>' : bills.map(b => `
+      <div class="bill-item glass">
+        <button class="bill-summary" onclick="expandedBillId = expandedBillId==='${esc(b.id)}'?null:'${esc(b.id)}'; confirmDeleteBillId=null; renderReport()">
+          <div>
+            <div style="font-weight:800;font-size:16px">${esc(b.tableName)} <span class="muted small num">· ${fmtDuration(billDurationMs(b))}</span></div>
+            <div class="muted small">${fmtDateTime(b.closedAt)}${b.note ? ' · ' + esc(b.note) : ''}</div>
+          </div>
+          <div style="text-align:right">
+            <div class="num" style="font-weight:800;font-size:17px">${fmtMoney(b.total)}</div>
+            <div class="num small" style="color:var(--green);font-weight:700">Lãi ${fmtMoney(b.profit)}</div>
+          </div>
+        </button>
+        ${expandedBillId === b.id ? `
+          <div class="bill-detail">
+            <div class="bill-line"><span>Tiền giờ (${fmtClock(b.startedAt, true)} → ${fmtClock(b.closedAt, true)})</span><span class="num">${fmtMoney(b.timeFee)}</span></div>
+            ${(b.items || []).map(it => `<div class="bill-line"><span>${esc(it.name)} × ${it.qty}</span><span class="num">${fmtMoney(it.price * it.qty)} (vốn ${fmtMoney(it.cost * it.qty)})</span></div>`).join('')}
+            <div class="bill-line" style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)">
+              <span>Vốn: ${fmtMoney(b.itemCost)}</span>
+              <strong style="color:var(--green)">Lãi: ${fmtMoney(b.profit)}</strong>
+            </div>
+            <div style="margin-top:10px;display:flex;justify-content:flex-end">
+              <button class="btn ${confirmDeleteBillId === b.id ? 'danger-solid' : 'danger'} sm" onclick="deleteBill('${esc(b.id)}')">${confirmDeleteBillId === b.id ? 'Bấm lần nữa để xóa' : 'Xóa hóa đơn'}</button>
+            </div>
+          </div>
+        ` : ''}
+      </div>
+    `).join('')}
+  `;
+}
+
+function renderSettings() {
+  const el = document.getElementById('tab-settings');
+  const connected = Boolean(normalizeDbUrl(syncCfg.dbUrl));
+  el.innerHTML = `
+    <div class="card glass">
+      <div class="card-title">Thông tin quán</div>
+      <div class="field">
+        <label>Tên quán</label>
+        <input type="text" value="${esc(state.settings.shopName)}" onchange="saveShopName(this.value)">
+      </div>
+    </div>
+
+    <div class="card glass">
+      <div class="card-title">
+        <span>Đồng bộ 2 máy (bạn &amp; bố)</span>
+        <span class="badge ${syncStatus==='ok'?'green':syncStatus==='wait'?'amber':syncStatus==='err'?'red':''}" id="syncDetail">${esc(syncMsg)}${lastSyncAt?' · '+fmtClock(lastSyncAt):''}</span>
+      </div>
+      <div class="stack">
+        <div class="field">
+          <label>Link đồng bộ (dán 1 lần duy nhất)</label>
+          <input id="cfgDbUrl" type="url" placeholder="https://...-default-rtdb.asia-southeast1.firebasedatabase.app" value="${esc(syncCfg.dbUrl)}">
+        </div>
+        <div class="row">
+          <button class="btn primary" style="flex:1" onclick="saveAndConnectSync()">Kết nối</button>
+          ${connected ? `<button class="btn danger" onclick="disableSync()">Ngắt</button>` : ''}
+        </div>
+        ${connected ? `<button class="btn green block" onclick="copyShareLink()">Gửi link cho bố (Zalo / Tin nhắn)</button>` : ''}
+      </div>
+      <details style="margin-top:12px">
+        <summary>Tùy chọn nâng cao (mã phòng / bảo mật)</summary>
+        <div class="grid-2" style="margin-top:8px">
+          <div class="field">
+            <label>Mã phòng</label>
+            <input id="cfgRoom" type="text" placeholder="quan-bia-1" value="${esc(syncCfg.room)}">
+          </div>
+          <div class="field">
+            <label>Mã auth</label>
+            <input id="cfgAuth" type="password" placeholder="Bỏ trống nếu không đặt" value="${esc(syncCfg.auth)}">
+          </div>
+        </div>
+      </details>
+      <details style="margin-top:8px">
+        <summary>Cách lấy link đồng bộ miễn phí</summary>
+        <ol class="steps">
+          <li>Mở <code>console.firebase.google.com</code> → tạo dự án miễn phí.</li>
+          <li><strong>Build → Realtime Database → Create Database</strong> → chọn Singapore.</li>
+          <li>Copy đường dẫn <code>https://...firebasedatabase.app</code> dán vào ô trên → bấm <strong>Kết nối</strong>.</li>
+          <li>Bấm <strong>Gửi link cho bố</strong> — bố bấm vào là tự đồng bộ luôn, không phải nhập gì. <em>(Lưu ý: chế độ Test mode hết hạn sau 30 ngày.)</em></li>
+        </ol>
+      </details>
+    </div>
+
+    <div class="card glass">
+      <div class="card-title">Sao lưu &amp; Khôi phục (JSON)</div>
+      <div class="row" style="margin-bottom:10px">
+        <button class="btn" style="flex:1" onclick="copyBackupJson()">Sao chép JSON</button>
+        <button class="btn primary" style="flex:1" onclick="restoreBackupJson()">Khôi phục</button>
+      </div>
+      <textarea id="backupBox" rows="3" placeholder="Dán dữ liệu JSON sao lưu vào đây để khôi phục..."></textarea>
+      <div class="muted small" style="margin-top:8px">Mẹo iPhone (iOS 26): Mở bằng Safari → bấm nút Chia sẻ → <strong>Thêm vào MH chính</strong> để dùng toàn màn hình như app.</div>
+    </div>
+  `;
+}
+
+function renderTab(tab) {
+  if (tab === 'tables') renderTables();
+  else if (tab === 'menu') renderMenu();
+  else if (tab === 'debts') renderDebts();
+  else if (tab === 'report') renderReport();
+  else if (tab === 'settings') renderSettings();
+}
+
+function renderAll() {
+  renderHeader();
+  updateDebtBadge();
+  renderTab(currentTab);
+  if (activeTableId && sheetMode === null) renderSheet();
+}
+
+// Smooth live HH:MM:SS tick every second without rebuilding DOM
+setInterval(() => {
+  const now = Date.now();
+  if (activeTableId && sheetMode === null) {
+    const t = state.tables[activeTableId];
+    if (t && t.startTime && !t.pausedAt) {
+      const bill = calcTableBill(t, state.menu, state.settings.hourlyRate, now);
+      const pTotal = pendingBillsTotal(t);
+      const timerEl = document.getElementById('sheetTimer');
+      const feeEl = document.getElementById('sheetTimeFee');
+      const totalEl = document.getElementById('sheetTotal');
+      const payEl = document.getElementById('sheetPayBtn');
+      if (timerEl) timerEl.textContent = fmtDuration(bill.elapsedMs);
+      if (feeEl) feeEl.textContent = fmtMoney(bill.timeFee);
+      if (totalEl) totalEl.textContent = fmtMoney(bill.total);
+      if (payEl) payEl.textContent = 'Thu ' + fmtMoney(bill.total + pTotal);
+    }
+  }
+  if (currentTab === 'tables') {
+    let runningTotal = 0;
+    for (let i = 1; i <= TABLE_COUNT; i++) {
+      const t = state.tables[i];
+      const bill = calcTableBill(t, state.menu, state.settings.hourlyRate, now);
+      const pTotal = pendingBillsTotal(t);
+      if (t.startTime || bill.itemCount > 0 || pTotal > 0) runningTotal += bill.total + pTotal;
+      if (t.startTime && !t.pausedAt) {
+        const tm = document.getElementById('t-timer-' + i);
+        const tt = document.getElementById('t-total-' + i);
+        if (tm) tm.textContent = fmtDuration(bill.elapsedMs);
+        if (tt) tt.textContent = fmtMoney(bill.total + pTotal);
+      }
+    }
+    const sumEl = document.getElementById('t-summary-total');
+    if (sumEl) sumEl.textContent = fmtMoney(runningTotal);
+  }
+}, 1000);
+
+// Boot
+renderAll();
+if (normalizeDbUrl(syncCfg.dbUrl)) connectSync();
+</script>
+</body>
+</html>
